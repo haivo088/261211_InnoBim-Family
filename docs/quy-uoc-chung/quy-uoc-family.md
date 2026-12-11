@@ -107,5 +107,7 @@ Xem [tieu-chi-lod350.md §4](tieu-chi-lod350.md).
 
 - `node scripts/kiem-ifa.mjs` ĐẠT với mọi type (thêm `--lod350` theo [tieu-chi-lod350.md](tieu-chi-lod350.md)).
 - Có `desc`, có `rules` chặn bộ giá trị vô lý.
+- Qua "Thử co giãn" của InnoBIM (kéo từng tham số chiều dài từ 0,5 tới 1,5 lần giá trị type): rule mức error mà type mặc định chạm được trong khoảng đó
+  thì bị báo "chỗ cần xem". Kích thước phụ thuộc nhau (vd. khuôn chứa 2 cánh) thì viết thành công thức, không viết rule (mẫu: `Kd = 2 * Td + Kt + 2 * Kg` ở cửa trượt).
 - Có `thu.json`: mỗi rule một ca bị chặn/cảnh báo, mỗi tham số bool một ca bật tắt, ít nhất một ca kiểm kích thước khối chính.
 - Tên đúng mục 4; có `preview.png` (tạo bằng `node scripts/xem-truoc.mjs`, máy kiểm LD18).

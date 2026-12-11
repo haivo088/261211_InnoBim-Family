@@ -29,10 +29,10 @@ Nguồn: `viewer/js/family/templates/window.json` (bản cài), `INB-CuaSo-Nhom-
 |---|---|---|---|
 | 8 | Mở quay 1 cánh | `CuaSo/INB-CuaSo-Nhom-1Canh` | Bản lề trái, mở ra mặt trước (+Y); nét cánh, cung chép từ `CuaDi/INB-CuaDi-Nhom-1Canh`; `elev` tam giác đỉnh tại `KhuonTrai` giữa cao; cảnh báo `W > 900` |
 | – | Mở quay 2 cánh | bản cài `INB-CuaSo-Nhom-2Canh` | Không có khung cánh: đố giữa `DoTrai`/`DoPhai` quanh `TimCua`, 2 tam giác `elev` |
-| 9 | Mở hất (đề xuất) | – | Bản lề trên: `elev` tam giác đỉnh tại giữa `KhuonDinh`; mặt bằng cánh hất nghiêng chưa rõ cách vẽ (chỉ nét kính?) |
-| 10 | Trượt 2 cánh (đề xuất) | – | Lấy ray, chồng mí từ `CuaDi/INB-CuaDi-Nhom-Truot2Canh`, thêm khuôn dưới; mũi tên mặt bằng dùng `sub: "glass"` |
-| 11 | Cố định (đề xuất) | – | Không cánh: kính lắp thẳng vào khuôn; không `elev` |
-| 12 | Lá sách (đề xuất) | – | Lá kính/nhôm nghiêng lặp theo chiều cao: cần cách lặp (family lồng hoặc mảng) |
+| 9 | Mở hất | `CuaSo/INB-CuaSo-Nhom-MoHat` | Bản lề trên: `elev` tam giác đỉnh `[TimCua, KhuonDinh]`; tay nắm nằm ngang giữa đố dưới (`eq [KhuonDay, TayDuoi, TayTren, DoDuoi]`, `eq [TayTrai, TimCua, TayPhai]`); mặt bằng: nét kính + chữ nhật `CanhMo` từ `CanhTruoc` ra `Dm` (bool `CungMo`, không dùng sin); cảnh báo `H > 900` |
+| 10 | Trượt 2 cánh | `CuaSo/INB-CuaSo-Nhom-Truot2Canh` | **Sinh bằng `scripts/sinh-truot.mjs`** (cùng bộ cánh với cửa đi trượt 2 cánh; sửa script, không sửa family.json tay): chân cánh `KhuonDay = Kb` thay ray `Hr`, đố dưới `Bc` (không `Bd`); kính ẩn mặt bằng, nét `glass` giữa kính mỗi cánh; mũi tên mặt bằng `sub: "glass"`; thêm rule `H`, `Tk < Td`; cảnh báo `Bw > 1200` |
+| 11 | Cố định | `CuaSo/INB-CuaSo-Nhom-CoDinh` | Không cánh, không tay nắm, không bool: khối `Kinh` từ `KhuonTrai`/`KhuonDay` tới `KhuonPhai`/`KhuonDinh`, dày `Tk` quanh `TimTuong`; chỉ nét `glass`, không `elev`; rule `W, H > 2 * Kb + 200 mm`, `Tk < Kd`; cảnh báo `W > 2000`, `H > 2400` |
+| 12 | Lá sách cố định | `CuaSo/INB-CuaSo-Nhom-LaSach` | Không cánh, không `elev`. Lá là thư viện con (`generic`, nhúng trong `libs`) lồng 1 dòng `nested` có `array {n: SoLa, axis: z, step: Sl}`; `SoLa = rounddown((H - 2 Kb - Dz - Dl) / Sl) + 1`, lá dưới cách `KhuonDay` `Zl` để dãy lá nằm giữa. Lá nghiêng: biên dạng hình bình hành (đỉnh dời `d`, `Dy = Bl cos Gn`, `Dz = Bl sin Gn`), mép trước thấp. **Khoá `L` trong `nested.params` là chiều dài dựng sẵn của con: đừng đặt tham số con tên `L`** (bị bỏ qua, không báo). Ca thử phần tử lồng: `La.<k>.La` |
 
 Kiểu đã làm xong thì sửa dòng "đề xuất" thành family mẫu và điều đã kiểm.
 

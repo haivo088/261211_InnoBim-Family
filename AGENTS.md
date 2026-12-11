@@ -46,6 +46,8 @@ người duyệt danh mục, thông số và xem hình trong InnoBIM.
 
 ## Lệnh
 
+- Family trượt 2 cánh (cửa đi, cửa sổ) sinh từ một bộ cánh chung: `node scripts/sinh-truot.mjs [<Ten>] [--so]` (sửa script, không sửa family.json tay;
+  `--so`: chỉ so với family.json đang có, khác → exit 1). Rồi chạy lam-family.
 - Trọn bước 3–5 một lệnh: `node scripts/lam-family.mjs <family.json|thư mục>` → vẽ ảnh, kiểm `--lod350` (gồm thu.json), đóng gói, kiểm .ifa;
   mỗi family một dòng ĐẠT/LỖI (lỗi: in phần cuối của bước hỏng). Chỉ nhận family trong `family/<Nhom>/<Ten>/` của repo.
 - Kiểm: `node scripts/kiem-ifa.mjs <file.ifa|family.json|thư mục>` (Node ≥18; dùng bộ dựng trong bản cài InnoBIM,

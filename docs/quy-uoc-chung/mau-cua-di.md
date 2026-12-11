@@ -27,12 +27,12 @@ Quy ước chung: [quy-uoc-family.md](quy-uoc-family.md). Nguồn: `viewer/js/fa
 | Kiểu | Family mẫu | Khác khung chung |
 |---|---|---|
 | Mở quay 1 cánh | `CuaDi/INB-CuaDi-Nhom-1Canh` | Khối cánh `show: {plan: false}`; nét `leaf` cánh mở 90° (`closed: true`), `swing` cung `arc` tâm bản lề `dir: ccw` (bản lề trái), bật tắt `CungMo`; `elev` tam giác đỉnh về phía bản lề |
-| Mở quay 2 cánh, kính bản lề sàn | `CuaDi/INB-CuaDi-Kinh-2Canh` | Không khuôn; cánh phải `dir: cw`; mở 2 chiều: thêm cung phía sau (`d` âm theo Y), bật tắt `Mo2Chieu`; kẹp + tay nắm 2 mặt |
+| Mở quay 2 cánh, kính bản lề sàn | `CuaDi/INB-CuaDi-Kinh-2Canh` | Không khuôn; cánh phải `dir: cw`; mở 2 chiều: thêm cung phía sau (`d` âm theo Y), bật tắt `Mo2Chieu`; kẹp + tay nắm 2 mặt; hộp bản lề sàn dưới `Nguong` (mặt `HopDay` = −Dh), bật tắt `HopBanLe` |
 | Mở quay 1 cánh, thép chống cháy | `CuaDi/INB-CuaDi-Thep-ChongChay1Canh` | Khuôn thép Z + gờ chặn `Gc` phía sau; cánh đặc phẳng mặt trước khuôn; ô kính bool type `OKinh` (cánh chia 4 phần, `when`); tay co mặt trước |
 | Mở quay 2 cánh, thép chống cháy | `CuaDi/INB-CuaDi-Thep-ChongChay2Canh` | Như 1 cánh, 2 cánh bằng nhau `Bw = (W - 2 * Kb) / 2` gặp ở `TimCua`; tim cánh `TamTrai`/`TamPhai` (`eq`) để canh ô kính; tay co mỗi cánh phía bản lề |
-| Trượt 2 cánh | `CuaDi/INB-CuaDi-Nhom-Truot2Canh` | 2 ray: cánh trái ray sau, cánh phải ray trước, chồng mí `Ch` quanh `TimCua`; `Kd >= 2 * Td + Kt`; cánh HIỆN trên mặt bằng (vị trí đóng); mũi tên `swing` ngoài khuôn (bật tắt `KyHieuTruot`) + mũi tên `elev` |
+| Trượt 2 cánh | `CuaDi/INB-CuaDi-Nhom-Truot2Canh` | 2 ray: cánh trái ray sau, cánh phải ray trước, chồng mí `Ch` quanh `TimCua`; khuôn dày theo cánh `Kd = 2 * Td + Kt + 2 * Kg` (công thức, `Kg` gờ khuôn: thử co giãn không bị rule chặn); cánh HIỆN trên mặt bằng (vị trí đóng); mũi tên `swing` ngoài khuôn (bật tắt `KyHieuTruot`) + mũi tên `elev`. Sinh bằng `scripts/sinh-truot.mjs` (chung với cửa sổ trượt) |
 | Cuốn thép | `CuaDi/INB-CuaDi-Thep-Cuon` | Lắp áp mặt trước tường (Space lật mặt), ray/lá/hộp bám `MatTruoc` = Tw/2: 2 ray U ngoài lỗ, lá cuốn `Tl` giữa rãnh ray, thanh đáy trong lỗ, hộp `Hh×Dh` trên đỉnh lỗ; nét bao hộp mặt bằng bật tắt `KyHieuHop`, mũi tên cuốn lên mặt đứng; trục, mô tơ không dựng |
-| Trượt 4 cánh | `CuaDi/INB-CuaDi-Nhom-Truot4Canh` | 2 cánh biên ray sau, 2 cánh giữa ray trước, `Bw = (W - 2 * Kb + 2 * Ch) / 4`; mặt đặt tên `C1..C4` |
+| Trượt 4 cánh | `CuaDi/INB-CuaDi-Nhom-Truot4Canh` | 2 cánh biên ray sau, 2 cánh giữa ray trước, `Bw = (W - 2 * Kb + 2 * Ch) / 4`; mặt đặt tên `C1..C4`; khuôn `Kd` công thức như #3 |
 
 ## 4. Nét ký hiệu (`lines[].path`)
 

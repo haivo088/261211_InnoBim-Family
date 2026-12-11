@@ -12,7 +12,7 @@
     {"key": "W", "name": "Bề rộng lỗ", "kind": "family", "by": "type", "data": "length", "group": "Kích thước", "default": 1600, "min": 1200, "max": 3000},
     {"key": "H", "name": "Chiều cao lỗ", "kind": "family", "by": "type", "data": "length", "group": "Kích thước", "default": 2200, "min": 1800, "max": 3000},
     {"key": "Kb", "name": "Bản khuôn", "kind": "family", "by": "type", "data": "length", "group": "Kích thước", "default": 50, "min": 30, "max": 150, "tip": "Bề rộng mặt khuôn nhôm nhìn từ mặt đứng"},
-    {"key": "Kd", "name": "Bề dày khuôn", "kind": "family", "by": "type", "data": "length", "group": "Kích thước", "default": 100, "min": 60, "max": 250, "tip": "Chiều sâu khuôn nhôm theo bề dày tường, chứa 2 ray cánh"},
+    {"key": "Kg", "name": "Gờ khuôn", "kind": "family", "by": "type", "data": "length", "group": "Kích thước", "default": 5, "min": 2, "max": 50, "tip": "Thành khuôn ngoài 2 ray cánh, mỗi bên (mặt trước, mặt sau)"},
     {"key": "Hr", "name": "Cao ray dưới", "kind": "family", "by": "type", "data": "length", "group": "Kích thước", "default": 20, "min": 5, "max": 80, "tip": "Chiều cao ray dưới tính từ mặt sàn hoàn thiện"},
     {"key": "Td", "name": "Bề dày cánh", "kind": "family", "by": "type", "data": "length", "group": "Kích thước", "default": 45, "min": 30, "max": 80},
     {"key": "Kt", "name": "Khe giữa 2 ray cánh", "kind": "family", "by": "type", "data": "length", "group": "Kích thước", "default": 10, "min": 4, "max": 40, "tip": "Khe giữa mặt trước cánh sau và mặt sau cánh trước"},
@@ -23,6 +23,7 @@
     {"key": "Tw", "name": "Bề dày tường chủ", "kind": "family", "by": "instance", "data": "length", "group": "Kích thước", "default": 200, "min": 50, "max": 2000, "tip": "Lấy theo bề dày tường chủ khi đặt vào tường"},
     {"key": "Lv", "name": "Lề khối khoét", "kind": "family", "by": "type", "data": "length", "group": "Kích thước", "default": 20, "min": 0, "max": 200, "tip": "Khối khoét thò ra mỗi mặt tường chủ để cắt thủng chắc chắn; cửa nhôm: 20 mm"},
     {"key": "Tv", "name": "Bề dày khối khoét", "kind": "family", "by": "instance", "data": "length", "group": "Kích thước", "formula": "Tw + 2 * Lv", "tip": "Khối khoét dày hơn tường chủ một lề mỗi bên cho chắc thủng"},
+    {"key": "Kd", "name": "Bề dày khuôn", "kind": "family", "by": "type", "data": "length", "group": "Kích thước", "formula": "2 * Td + Kt + 2 * Kg", "tip": "Chiều sâu khuôn theo bề dày tường: 2 cánh, khe giữa 2 ray, gờ khuôn 2 bên; luôn đủ chứa 2 ray cánh"},
     {"key": "Bw", "name": "Bề rộng cánh", "kind": "family", "by": "type", "data": "length", "group": "Kích thước", "formula": "(W - 2 * Kb + Ch) / 2", "tip": "Bề rộng một cánh, tính cả phần chồng mí"},
     {"key": "Lk", "name": "Lề kính trong cánh", "kind": "family", "by": "type", "data": "length", "group": "Kích thước", "formula": "(Td - Tk) / 2", "tip": "Từ mặt cánh tới mặt kính: kính nằm giữa bề dày cánh"},
     {"key": "KyHieuTruot", "name": "Hiện mũi tên trượt", "kind": "family", "by": "instance", "data": "bool", "group": "Hiển thị", "default": true, "tip": "Mũi tên hướng trượt cánh trên mặt bằng"},
@@ -89,86 +90,39 @@
     {"id": "dk2", "eq": ["KhoetSau", "TimTuong", "KhoetTruoc"]}
   ],
   "rules": [
-    {"must": "Kd >= 2 * Td + Kt", "level": "error", "msg": "Khuôn không đủ dày cho 2 ray cánh (2 cánh cộng khe)"},
     {"must": "Bw > 2 * Bc + 200 mm", "level": "error", "msg": "Cánh quá hẹp: phải lớn hơn 2 đố đứng cộng 200 mm kính"},
     {"must": "Ch <= Bc", "level": "warn", "msg": "Chồng mí rộng hơn đố đứng: kính 2 cánh che nhau"},
     {"must": "Bw <= 1500 mm", "level": "warn", "msg": "Cánh rộng hơn 1500 mm: nặng, vượt tải bánh xe trượt thông dụng"},
     {"must": "Kd <= Tw", "level": "warn", "msg": "Khuôn dày hơn tường chủ"}
   ],
   "solids": [
-    {"id": "KhuonTrai_", "name": "Khuôn đứng trái", "kind": "solid", "mat": "MatKhung", "shape": "extrude", "from": "KhuonSau", "to": "KhuonTruoc",
-      "profile": [["Trai", "Nguong"], ["KhuonTrai", "Nguong"], ["KhuonTrai", "Dinh"], ["Trai", "Dinh"]]},
-    {"id": "KhuonPhai_", "name": "Khuôn đứng phải", "kind": "solid", "mat": "MatKhung", "shape": "extrude", "from": "KhuonSau", "to": "KhuonTruoc",
-      "profile": [["KhuonPhai", "Nguong"], ["Phai", "Nguong"], ["Phai", "Dinh"], ["KhuonPhai", "Dinh"]]},
-    {"id": "KhuonTren", "name": "Khuôn trên", "kind": "solid", "mat": "MatKhung", "shape": "extrude", "from": "KhuonSau", "to": "KhuonTruoc",
-      "profile": [["KhuonTrai", "KhuonDinh"], ["KhuonPhai", "KhuonDinh"], ["KhuonPhai", "Dinh"], ["KhuonTrai", "Dinh"]]},
-    {"id": "RayDuoi", "name": "Ray dưới", "kind": "solid", "mat": "MatKhung", "shape": "extrude", "from": "KhuonSau", "to": "KhuonTruoc",
-      "profile": [["KhuonTrai", "Nguong"], ["KhuonPhai", "Nguong"], ["KhuonPhai", "Ray"], ["KhuonTrai", "Ray"]]},
-
-    {"id": "TraiDoNgoai", "name": "Cánh trái: đố đứng ngoài", "kind": "solid", "mat": "MatKhung", "shape": "extrude", "from": "CanhSau1", "to": "CanhSau2",
-      "profile": [["KhuonTrai", "Ray"], ["DoTraiNgoai", "Ray"], ["DoTraiNgoai", "KhuonDinh"], ["KhuonTrai", "KhuonDinh"]]},
-    {"id": "TraiDoGiua", "name": "Cánh trái: đố đứng giữa", "kind": "solid", "mat": "MatKhung", "shape": "extrude", "from": "CanhSau1", "to": "CanhSau2",
-      "profile": [["DoTraiGiua", "Ray"], ["GiuaTrai", "Ray"], ["GiuaTrai", "KhuonDinh"], ["DoTraiGiua", "KhuonDinh"]]},
-    {"id": "TraiDoTren", "name": "Cánh trái: đố trên", "kind": "solid", "mat": "MatKhung", "shape": "extrude", "from": "CanhSau1", "to": "CanhSau2",
-      "profile": [["DoTraiNgoai", "DoTren"], ["DoTraiGiua", "DoTren"], ["DoTraiGiua", "KhuonDinh"], ["DoTraiNgoai", "KhuonDinh"]]},
-    {"id": "TraiDoDuoi", "name": "Cánh trái: đố dưới", "kind": "solid", "mat": "MatKhung", "shape": "extrude", "from": "CanhSau1", "to": "CanhSau2",
-      "profile": [["DoTraiNgoai", "Ray"], ["DoTraiGiua", "Ray"], ["DoTraiGiua", "DoDuoi"], ["DoTraiNgoai", "DoDuoi"]]},
-    {"id": "KinhTrai", "name": "Kính cánh trái", "kind": "solid", "mat": "MatKinh", "shape": "extrude", "from": "KinhSau1", "to": "KinhSau2",
-      "profile": [["DoTraiNgoai", "DoDuoi"], ["DoTraiGiua", "DoDuoi"], ["DoTraiGiua", "DoTren"], ["DoTraiNgoai", "DoTren"]]},
-
-    {"id": "PhaiDoNgoai", "name": "Cánh phải: đố đứng ngoài", "kind": "solid", "mat": "MatKhung", "shape": "extrude", "from": "CanhTruoc1", "to": "CanhTruoc2",
-      "profile": [["DoPhaiNgoai", "Ray"], ["KhuonPhai", "Ray"], ["KhuonPhai", "KhuonDinh"], ["DoPhaiNgoai", "KhuonDinh"]]},
-    {"id": "PhaiDoGiua", "name": "Cánh phải: đố đứng giữa", "kind": "solid", "mat": "MatKhung", "shape": "extrude", "from": "CanhTruoc1", "to": "CanhTruoc2",
-      "profile": [["GiuaPhai", "Ray"], ["DoPhaiGiua", "Ray"], ["DoPhaiGiua", "KhuonDinh"], ["GiuaPhai", "KhuonDinh"]]},
-    {"id": "PhaiDoTren", "name": "Cánh phải: đố trên", "kind": "solid", "mat": "MatKhung", "shape": "extrude", "from": "CanhTruoc1", "to": "CanhTruoc2",
-      "profile": [["DoPhaiGiua", "DoTren"], ["DoPhaiNgoai", "DoTren"], ["DoPhaiNgoai", "KhuonDinh"], ["DoPhaiGiua", "KhuonDinh"]]},
-    {"id": "PhaiDoDuoi", "name": "Cánh phải: đố dưới", "kind": "solid", "mat": "MatKhung", "shape": "extrude", "from": "CanhTruoc1", "to": "CanhTruoc2",
-      "profile": [["DoPhaiGiua", "Ray"], ["DoPhaiNgoai", "Ray"], ["DoPhaiNgoai", "DoDuoi"], ["DoPhaiGiua", "DoDuoi"]]},
-    {"id": "KinhPhai", "name": "Kính cánh phải", "kind": "solid", "mat": "MatKinh", "shape": "extrude", "from": "KinhTruoc1", "to": "KinhTruoc2",
-      "profile": [["DoPhaiGiua", "DoDuoi"], ["DoPhaiNgoai", "DoDuoi"], ["DoPhaiNgoai", "DoTren"], ["DoPhaiGiua", "DoTren"]]},
-
-    {"id": "Khoet", "name": "Khối khoét tường", "kind": "void", "shape": "extrude", "from": "KhoetSau", "to": "KhoetTruoc",
-      "profile": [["Trai", "Nguong"], ["Phai", "Nguong"], ["Phai", "Dinh"], ["Trai", "Dinh"]], "cuts": "host"}
+    {"id": "KhuonTrai_", "name": "Khuôn đứng trái", "kind": "solid", "mat": "MatKhung", "shape": "extrude", "from": "KhuonSau", "to": "KhuonTruoc", "profile": [["Trai", "Nguong"], ["KhuonTrai", "Nguong"], ["KhuonTrai", "Dinh"], ["Trai", "Dinh"]]},
+    {"id": "KhuonPhai_", "name": "Khuôn đứng phải", "kind": "solid", "mat": "MatKhung", "shape": "extrude", "from": "KhuonSau", "to": "KhuonTruoc", "profile": [["KhuonPhai", "Nguong"], ["Phai", "Nguong"], ["Phai", "Dinh"], ["KhuonPhai", "Dinh"]]},
+    {"id": "KhuonTren", "name": "Khuôn trên", "kind": "solid", "mat": "MatKhung", "shape": "extrude", "from": "KhuonSau", "to": "KhuonTruoc", "profile": [["KhuonTrai", "KhuonDinh"], ["KhuonPhai", "KhuonDinh"], ["KhuonPhai", "Dinh"], ["KhuonTrai", "Dinh"]]},
+    {"id": "RayDuoi", "name": "Ray dưới", "kind": "solid", "mat": "MatKhung", "shape": "extrude", "from": "KhuonSau", "to": "KhuonTruoc", "profile": [["KhuonTrai", "Nguong"], ["KhuonPhai", "Nguong"], ["KhuonPhai", "Ray"], ["KhuonTrai", "Ray"]]},
+    {"id": "TraiDoNgoai", "name": "Cánh trái: đố đứng ngoài", "kind": "solid", "mat": "MatKhung", "shape": "extrude", "from": "CanhSau1", "to": "CanhSau2", "profile": [["KhuonTrai", "Ray"], ["DoTraiNgoai", "Ray"], ["DoTraiNgoai", "KhuonDinh"], ["KhuonTrai", "KhuonDinh"]]},
+    {"id": "TraiDoGiua", "name": "Cánh trái: đố đứng giữa", "kind": "solid", "mat": "MatKhung", "shape": "extrude", "from": "CanhSau1", "to": "CanhSau2", "profile": [["DoTraiGiua", "Ray"], ["GiuaTrai", "Ray"], ["GiuaTrai", "KhuonDinh"], ["DoTraiGiua", "KhuonDinh"]]},
+    {"id": "TraiDoTren", "name": "Cánh trái: đố trên", "kind": "solid", "mat": "MatKhung", "shape": "extrude", "from": "CanhSau1", "to": "CanhSau2", "profile": [["DoTraiNgoai", "DoTren"], ["DoTraiGiua", "DoTren"], ["DoTraiGiua", "KhuonDinh"], ["DoTraiNgoai", "KhuonDinh"]]},
+    {"id": "TraiDoDuoi", "name": "Cánh trái: đố dưới", "kind": "solid", "mat": "MatKhung", "shape": "extrude", "from": "CanhSau1", "to": "CanhSau2", "profile": [["DoTraiNgoai", "Ray"], ["DoTraiGiua", "Ray"], ["DoTraiGiua", "DoDuoi"], ["DoTraiNgoai", "DoDuoi"]]},
+    {"id": "KinhTrai", "name": "Kính cánh trái", "kind": "solid", "mat": "MatKinh", "shape": "extrude", "from": "KinhSau1", "to": "KinhSau2", "profile": [["DoTraiNgoai", "DoDuoi"], ["DoTraiGiua", "DoDuoi"], ["DoTraiGiua", "DoTren"], ["DoTraiNgoai", "DoTren"]]},
+    {"id": "PhaiDoNgoai", "name": "Cánh phải: đố đứng ngoài", "kind": "solid", "mat": "MatKhung", "shape": "extrude", "from": "CanhTruoc1", "to": "CanhTruoc2", "profile": [["DoPhaiNgoai", "Ray"], ["KhuonPhai", "Ray"], ["KhuonPhai", "KhuonDinh"], ["DoPhaiNgoai", "KhuonDinh"]]},
+    {"id": "PhaiDoGiua", "name": "Cánh phải: đố đứng giữa", "kind": "solid", "mat": "MatKhung", "shape": "extrude", "from": "CanhTruoc1", "to": "CanhTruoc2", "profile": [["GiuaPhai", "Ray"], ["DoPhaiGiua", "Ray"], ["DoPhaiGiua", "KhuonDinh"], ["GiuaPhai", "KhuonDinh"]]},
+    {"id": "PhaiDoTren", "name": "Cánh phải: đố trên", "kind": "solid", "mat": "MatKhung", "shape": "extrude", "from": "CanhTruoc1", "to": "CanhTruoc2", "profile": [["DoPhaiGiua", "DoTren"], ["DoPhaiNgoai", "DoTren"], ["DoPhaiNgoai", "KhuonDinh"], ["DoPhaiGiua", "KhuonDinh"]]},
+    {"id": "PhaiDoDuoi", "name": "Cánh phải: đố dưới", "kind": "solid", "mat": "MatKhung", "shape": "extrude", "from": "CanhTruoc1", "to": "CanhTruoc2", "profile": [["DoPhaiGiua", "Ray"], ["DoPhaiNgoai", "Ray"], ["DoPhaiNgoai", "DoDuoi"], ["DoPhaiGiua", "DoDuoi"]]},
+    {"id": "KinhPhai", "name": "Kính cánh phải", "kind": "solid", "mat": "MatKinh", "shape": "extrude", "from": "KinhTruoc1", "to": "KinhTruoc2", "profile": [["DoPhaiGiua", "DoDuoi"], ["DoPhaiNgoai", "DoDuoi"], ["DoPhaiNgoai", "DoTren"], ["DoPhaiGiua", "DoTren"]]},
+    {"id": "Khoet", "name": "Khối khoét tường", "kind": "void", "shape": "extrude", "from": "KhoetSau", "to": "KhoetTruoc", "profile": [["Trai", "Nguong"], ["Phai", "Nguong"], ["Phai", "Dinh"], ["Trai", "Dinh"]], "cuts": "host"}
   ],
   "lines": [
-    {"id": "TruotPhai", "name": "Mũi tên trượt cánh phải (mặt bằng)", "view": "plan", "sub": "swing", "when": "KyHieuTruot",
-      "path": [
-        {"at": ["DoPhaiNgoai", "KhuonTruoc"], "d": ["0 mm", "Kb"]},
-        {"at": ["DoPhaiGiua", "KhuonTruoc"], "d": ["0 mm", "Kb"]},
-        {"at": ["DoPhaiGiua", "KhuonTruoc"], "d": ["Bc / 2", "Kb + Bc / 4"]},
-        {"at": ["DoPhaiGiua", "KhuonTruoc"], "d": ["0 mm", "Kb"]},
-        {"at": ["DoPhaiGiua", "KhuonTruoc"], "d": ["Bc / 2", "Kb - Bc / 4"]}
-      ]},
-    {"id": "TruotTrai", "name": "Mũi tên trượt cánh trái (mặt bằng)", "view": "plan", "sub": "swing", "when": "KyHieuTruot",
-      "path": [
-        {"at": ["DoTraiNgoai", "KhuonSau"], "d": ["0 mm", "-Kb"]},
-        {"at": ["DoTraiGiua", "KhuonSau"], "d": ["0 mm", "-Kb"]},
-        {"at": ["DoTraiGiua", "KhuonSau"], "d": ["-Bc / 2", "-Kb + Bc / 4"]},
-        {"at": ["DoTraiGiua", "KhuonSau"], "d": ["0 mm", "-Kb"]},
-        {"at": ["DoTraiGiua", "KhuonSau"], "d": ["-Bc / 2", "-Kb - Bc / 4"]}
-      ]},
-    {"id": "TruotPhaiDung", "name": "Mũi tên trượt cánh phải (mặt đứng)", "view": "front", "sub": "elev",
-      "path": [
-        {"at": ["DoPhaiNgoai", "Nguong"], "d": ["-Bc", "H / 2"]},
-        {"at": ["DoPhaiGiua", "Nguong"], "d": ["Bc", "H / 2"]},
-        {"at": ["DoPhaiGiua", "Nguong"], "d": ["2 * Bc", "H / 2 + Bc / 2"]},
-        {"at": ["DoPhaiGiua", "Nguong"], "d": ["Bc", "H / 2"]},
-        {"at": ["DoPhaiGiua", "Nguong"], "d": ["2 * Bc", "H / 2 - Bc / 2"]}
-      ]},
-    {"id": "TruotTraiDung", "name": "Mũi tên trượt cánh trái (mặt đứng)", "view": "front", "sub": "elev",
-      "path": [
-        {"at": ["DoTraiNgoai", "Nguong"], "d": ["Bc", "H / 2"]},
-        {"at": ["DoTraiGiua", "Nguong"], "d": ["-Bc", "H / 2"]},
-        {"at": ["DoTraiGiua", "Nguong"], "d": ["-2 * Bc", "H / 2 + Bc / 2"]},
-        {"at": ["DoTraiGiua", "Nguong"], "d": ["-Bc", "H / 2"]},
-        {"at": ["DoTraiGiua", "Nguong"], "d": ["-2 * Bc", "H / 2 - Bc / 2"]}
-      ]}
+    {"id": "TruotPhai", "name": "Mũi tên trượt cánh phải (mặt bằng)", "view": "plan", "sub": "swing", "when": "KyHieuTruot", "path": [{"at": ["DoPhaiNgoai", "KhuonTruoc"], "d": ["0 mm", "Kb"]}, {"at": ["DoPhaiGiua", "KhuonTruoc"], "d": ["0 mm", "Kb"]}, {"at": ["DoPhaiGiua", "KhuonTruoc"], "d": ["Bc / 2", "Kb + Bc / 4"]}, {"at": ["DoPhaiGiua", "KhuonTruoc"], "d": ["0 mm", "Kb"]}, {"at": ["DoPhaiGiua", "KhuonTruoc"], "d": ["Bc / 2", "Kb - Bc / 4"]}]},
+    {"id": "TruotTrai", "name": "Mũi tên trượt cánh trái (mặt bằng)", "view": "plan", "sub": "swing", "when": "KyHieuTruot", "path": [{"at": ["DoTraiNgoai", "KhuonSau"], "d": ["0 mm", "-Kb"]}, {"at": ["DoTraiGiua", "KhuonSau"], "d": ["0 mm", "-Kb"]}, {"at": ["DoTraiGiua", "KhuonSau"], "d": ["-Bc / 2", "-Kb + Bc / 4"]}, {"at": ["DoTraiGiua", "KhuonSau"], "d": ["0 mm", "-Kb"]}, {"at": ["DoTraiGiua", "KhuonSau"], "d": ["-Bc / 2", "-Kb - Bc / 4"]}]},
+    {"id": "TruotPhaiDung", "name": "Mũi tên trượt cánh phải (mặt đứng)", "view": "front", "sub": "elev", "path": [{"at": ["DoPhaiNgoai", "Nguong"], "d": ["-Bc", "H / 2"]}, {"at": ["DoPhaiGiua", "Nguong"], "d": ["Bc", "H / 2"]}, {"at": ["DoPhaiGiua", "Nguong"], "d": ["2 * Bc", "H / 2 + Bc / 2"]}, {"at": ["DoPhaiGiua", "Nguong"], "d": ["Bc", "H / 2"]}, {"at": ["DoPhaiGiua", "Nguong"], "d": ["2 * Bc", "H / 2 - Bc / 2"]}]},
+    {"id": "TruotTraiDung", "name": "Mũi tên trượt cánh trái (mặt đứng)", "view": "front", "sub": "elev", "path": [{"at": ["DoTraiNgoai", "Nguong"], "d": ["Bc", "H / 2"]}, {"at": ["DoTraiGiua", "Nguong"], "d": ["-Bc", "H / 2"]}, {"at": ["DoTraiGiua", "Nguong"], "d": ["-2 * Bc", "H / 2 + Bc / 2"]}, {"at": ["DoTraiGiua", "Nguong"], "d": ["-Bc", "H / 2"]}, {"at": ["DoTraiGiua", "Nguong"], "d": ["-2 * Bc", "H / 2 - Bc / 2"]}]}
   ],
   "types": {
     "cols": ["W", "H"],
     "rows": [
-      ["1600x2200", 1600, 2200],
-      ["2000x2400", 2000, 2400]
+      ["1600x2200", 1600,2200],
+      ["2000x2400", 2000,2400]
     ],
     "default": "1600x2200"
   }

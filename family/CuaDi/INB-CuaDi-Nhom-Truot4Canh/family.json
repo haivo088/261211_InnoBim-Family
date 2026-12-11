@@ -23,7 +23,8 @@
     { "key": "H", "name": "Chiều cao lỗ", "kind": "family", "by": "type", "data": "length", "group": "Kích thước", "default": 2400, "min": 1800, "max": 3200 },
     { "key": "Kb", "name": "Bản khuôn", "kind": "family", "by": "type", "data": "length", "group": "Kích thước", "default": 50, "min": 30, "max": 150, "tip": "Bề rộng mặt khuôn nhôm (đứng, trên) nhìn từ mặt đứng" },
     { "key": "Hr", "name": "Cao ray dưới", "kind": "family", "by": "type", "data": "length", "group": "Kích thước", "default": 20, "min": 5, "max": 80, "tip": "Chiều cao ray dưới tính từ mặt sàn hoàn thiện" },
-    { "key": "Kd", "name": "Bề dày khuôn", "kind": "family", "by": "type", "data": "length", "group": "Kích thước", "default": 100, "min": 60, "max": 250, "tip": "Chiều sâu khuôn nhôm theo bề dày tường, chứa 2 ray cánh" },
+    { "key": "Kg", "name": "Gờ khuôn", "kind": "family", "by": "type", "data": "length", "group": "Kích thước", "default": 5, "min": 2, "max": 50, "tip": "Thành khuôn ngoài 2 ray cánh, mỗi bên (mặt trước, mặt sau)" },
+    { "key": "Kd", "name": "Bề dày khuôn", "kind": "family", "by": "type", "data": "length", "group": "Kích thước", "formula": "2 * Td + Kt + 2 * Kg", "tip": "Chiều sâu khuôn theo bề dày tường: 2 cánh, khe giữa 2 ray, gờ khuôn 2 bên; luôn đủ chứa 2 ray cánh" },
     { "key": "Td", "name": "Bề dày cánh", "kind": "family", "by": "type", "data": "length", "group": "Kích thước", "default": 45, "min": 30, "max": 100 },
     { "key": "Kt", "name": "Khe giữa 2 ray cánh", "kind": "family", "by": "type", "data": "length", "group": "Kích thước", "default": 10, "min": 4, "max": 40, "tip": "Khe giữa mặt trước cánh sau và mặt sau cánh trước" },
     { "key": "Bc", "name": "Bản đố cánh", "kind": "family", "by": "type", "data": "length", "group": "Kích thước", "default": 80, "min": 40, "max": 200, "tip": "Bề rộng đố đứng và đố trên của cánh" },
@@ -113,7 +114,6 @@
   "rules": [
     { "must": "Bw > 2 * Bc + 200 mm", "level": "error", "msg": "Cánh quá hẹp: phải lớn hơn 2 đố đứng cộng 200 mm kính" },
     { "must": "Tk < Td", "level": "error", "msg": "Kính phải mỏng hơn cánh" },
-    { "must": "Kd >= 2 * Td + Kt", "level": "error", "msg": "Khuôn không đủ dày cho 2 ray cánh (2 cánh cộng khe)" },
     { "must": "Ch <= Bc", "level": "warn", "msg": "Chồng mí rộng hơn đố đứng: kính cánh biên bị che" },
     { "must": "Kd <= Tw", "level": "warn", "msg": "Khuôn dày hơn tường chủ" }
   ],

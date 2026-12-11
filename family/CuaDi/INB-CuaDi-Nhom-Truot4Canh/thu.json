@@ -41,10 +41,10 @@
       "expect": { "ok": false, "error": ["Kính phải mỏng hơn cánh"] }
     },
     {
-      "name": "Cánh dày 60 trong khuôn 100 (2x60+10 > 100) → bị chặn",
+      "name": "Cánh dày 60 → khuôn tự dày theo: 2 x 60 + khe 10 + gờ 2 x 5 = 140",
       "type": "3000x2400",
       "typeValues": { "Td": 60 },
-      "expect": { "ok": false, "error": ["Khuôn không đủ dày cho 2 ray cánh"] }
+      "expect": { "ok": true, "value": { "Kd": 140 }, "size": { "RayDuoi": [2900, 20, 140] } }
     },
     {
       "name": "Chồng mí 100 > bản đố 80 → cảnh báo, vẫn dựng",

@@ -1,13 +1,13 @@
 {
   "cases": [
     {
-      "name": "1600x2200 mặc định: dựng đủ, cánh 775 chồng mí 50, kính mỗi cánh 615x1950x8, ray dưới 1500x20x100",
+      "name": "1600x2200 mặc định: dựng đủ, cánh 775 chồng mí 50, kính mỗi cánh 615x1950x8, ray dưới 1500x20x110",
       "type": "1600x2200",
       "expect": {
         "ok": true, "noWarn": true,
         "show": ["KhuonTrai_", "KhuonPhai_", "KhuonTren", "RayDuoi", "TraiDoNgoai", "TraiDoGiua", "TraiDoTren", "TraiDoDuoi", "KinhTrai",
                  "PhaiDoNgoai", "PhaiDoGiua", "PhaiDoTren", "PhaiDoDuoi", "KinhPhai", "TruotPhai", "TruotTrai", "TruotPhaiDung", "TruotTraiDung"],
-        "size": { "KinhTrai": [615, 1950, 8], "KinhPhai": [615, 1950, 8], "RayDuoi": [1500, 20, 100], "TraiDoNgoai": [80, 2130, 45] },
+        "size": { "KinhTrai": [615, 1950, 8], "KinhPhai": [615, 1950, 8], "RayDuoi": [1500, 20, 110], "TraiDoNgoai": [80, 2130, 45] },
         "value": { "Bw": 775, "Lk": 18.5, "Tv": 240 },
         "plane": { "GiuaTrai": 25, "GiuaPhai": -25, "DoTraiNgoai": -670, "DoTraiGiua": -55, "DoPhaiGiua": 55, "DoPhaiNgoai": 670,
                    "Ray": 20, "DoDuoi": 120, "DoTren": 2070, "KhuonDinh": 2150,
@@ -31,10 +31,10 @@
       "expect": { "ok": true, "hide": ["TruotPhai", "TruotTrai"], "show": ["TruotPhaiDung", "TruotTraiDung", "KinhTrai"] }
     },
     {
-      "name": "Khuôn 90 < 2 cánh 45 + khe 10 → bị chặn",
+      "name": "Cánh dày 60 → khuôn tự dày theo: 2 x 60 + khe 10 + gờ 2 x 5 = 140",
       "type": "1600x2200",
-      "typeValues": { "Kd": 90 },
-      "expect": { "ok": false, "error": ["Khuôn không đủ dày cho 2 ray cánh"] }
+      "typeValues": { "Td": 60 },
+      "expect": { "ok": true, "value": { "Kd": 140 }, "size": { "RayDuoi": [1500, 20, 140] } }
     },
     {
       "name": "Lỗ 1200, đố 200 → cánh 575 < 600 → bị chặn",
@@ -55,7 +55,7 @@
       "expect": { "ok": true, "warn": ["Cánh rộng hơn 1500 mm"], "value": { "Bw": 1525 } }
     },
     {
-      "name": "Tường 80 mỏng hơn khuôn 100 → cảnh báo, vẫn dựng",
+      "name": "Tường 80 mỏng hơn khuôn 110 → cảnh báo, vẫn dựng",
       "type": "1600x2200",
       "inst": { "Tw": 80 },
       "expect": { "ok": true, "warn": ["Khuôn dày hơn tường chủ"], "value": { "Tv": 120 } }
