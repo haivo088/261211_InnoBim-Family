@@ -32,9 +32,9 @@ Trạng thái: `-` chưa làm · `Đ` đang làm · `X` xong (đã kiểm + mở
 | # | Tên family | Mẫu | Type đề xuất (R×C, mm) | TT |
 |---|---|---|---|---|
 | 1 | INB-CuaDi-Nhom-1Canh | door | 800×2200, 900×2200 | Đ |
-| 2 | INB-CuaDi-Kinh-2Canh (cường lực, bản lề sàn) | door | 1600×2400, 2000×2700 | - |
-| 3 | INB-CuaDi-Nhom-Truot2Canh | door | 1600×2200, 2000×2400 | - |
-| 4 | INB-CuaDi-Nhom-Truot4Canh | door | 3000×2400, 3600×2400 | - |
+| 2 | INB-CuaDi-Kinh-2Canh (cường lực, bản lề sàn) | door | 1600×2400, 2000×2700 | Đ |
+| 3 | INB-CuaDi-Nhom-Truot2Canh | door | 1600×2200, 2000×2400 | Đ |
+| 4 | INB-CuaDi-Nhom-Truot4Canh | door | 3000×2400, 3600×2400 | Đ |
 | 5 | INB-CuaDi-Thep-ChongChay1Canh | door | 900×2200, 1000×2200 | - |
 | 6 | INB-CuaDi-Thep-ChongChay2Canh | door | 1400×2200, 1600×2200 | - |
 | 7 | INB-CuaDi-Thep-Cuon | door | 3000×3000, 4000×3500 | - |
@@ -76,8 +76,8 @@ Trạng thái: `-` chưa làm · `Đ` đang làm · `X` xong (đã kiểm + mở
 
 ## 4. Việc phải làm trước
 
-1. Viết `scripts/dong-goi-ifa.mjs` (đóng gói .ifa).
-2. Làm thử #1 `INB-CuaDi-Nhom-1Canh` hết quy trình (viết → kiểm → đóng gói → mở trong InnoBIM).
+1. ~~Viết `scripts/dong-goi-ifa.mjs` (đóng gói .ifa).~~ Xong 2026-12-11.
+2. Làm thử #1 `INB-CuaDi-Nhom-1Canh` hết quy trình (viết → kiểm → đóng gói → mở trong InnoBIM). Đã viết, kiểm, đóng gói; chờ mở thử.
 3. Chạy trơn thì làm hàng loạt theo bảng (mỗi chat một nhóm).
 
 ## 5. Chốt

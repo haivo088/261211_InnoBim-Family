@@ -10,7 +10,8 @@ Mục đánh dấu **[cần chốt]** là đề xuất, chưa duyệt. Tiêu ch�
 | `family\<Nhom>\<Ten>\family.json` (trong dự án này) | Family mới do AI viết |
 | `family\<Nhom>\<Ten>\thu.json` | Ca thử hành vi (rules, bật tắt, kích thước); định dạng ở đầu `scripts/thu-family.mjs` |
 | `%LOCALAPPDATA%\InnoBIM\current\INB\Libraries\<Nhom>\*.ifa` | 44 family mẫu đi kèm bản cài |
-| `C:\ProgramData\InnoPro\INB\Libraries\<Nhom>\` | Thư viện dùng chung (cùng nhóm thư mục) |
+| `dist\<Nhom>\<Ten>.ifa` (trong dự án này) | .ifa đã đóng gói (`dong-goi-ifa.mjs`), cùng bố cục `Libraries\<Nhom>\`: thư viện của công ty |
+| `C:\ProgramData\InnoPro\INB\Libraries\<Nhom>\` | Thư viện hệ thống: InnoBIM chép từ bản cài, ghi danh sách ở `INB\.innobim-system.json`, coi là chỉ đọc. Không chép family của mình vào đây |
 | `%LOCALAPPDATA%\InnoBIM\current\viewer\js\family\templates\*.json` | 16 mẫu family (template) |
 | `%LOCALAPPDATA%\InnoBIM\current\viewer\js\family\*.js` | Bộ dựng family (JS, chạy được trong Node) |
 
@@ -23,12 +24,12 @@ Mục đánh dấu **[cần chốt]** là đề xuất, chưa duyệt. Tiêu ch�
 | Mục | Ý nghĩa | Tương đương Revit |
 |---|---|---|
 | `template.id` | Mẫu: door, window, opening, wall, floor, ceiling, roof, column, beam, footing, stripfooting, pile, stair, railing, curtainwall, generic | Family template |
-| `params` | Tham số: `key`, `name`, `by` (type/instance), `data` (length, angle, number, integer, bool, text, material), `default`, `min`, `max`, `formula`, `when` | Family parameters |
+| `params` | Tham số: `key`, `name`, `kind` (family), `by` (type/instance), `data` (length, angle, number, integer, bool, text, material), `group`, `default`, `min`, `max`, `formula`, `when`, `tip` | Family parameters |
 | `planes` | Mặt tham chiếu: `id`, `axis` (x/y/z), `ref` (strong/weak) | Reference planes |
 | `dims` | Kích thước gắn tham số (`from`, `to`, `value`) hoặc chia đều (`eq`) | Dimension + label, EQ |
 | `rules` | Điều kiện (`must`, `level` error/warn, `msg`) | (Revit không có sẵn) |
-| `solids` | Khối đặc/rỗng: `shape` extrude, blend, revolve, sweep, sweptblend; đỉnh biên dạng = giao 2 mặt tham chiếu; `cuts: "host"` để khoét chủ | Solid/void forms |
-| `lines` | Nét ký hiệu trên `plan`/`front` | Symbolic lines |
+| `solids` | Khối đặc/rỗng: `shape` extrude, blend, revolve, sweep, sweptblend; đỉnh biên dạng = giao 2 mặt tham chiếu; `cuts: "host"` để khoét chủ; `when` điều kiện hiện; `show.plan: false` không vẽ trên mặt bằng (cánh cửa đóng); `show.lod` mức chi tiết | Solid/void forms, Visibility |
+| `lines` | Nét ký hiệu trên `plan`/`front`; `sub` theo `symbols` của mẫu (cửa: leaf, swing, elev); `when` điều kiện hiện; `lod` mức chi tiết | Symbolic lines |
 | `types` | Bảng type: `cols`, `rows`, `default` | Type catalog |
 
 Mặt có sẵn trong mẫu (vd. mẫu door có `TimCua`, `TimTuong`, `Nguong`) dùng được mà không cần khai lại.
@@ -36,7 +37,7 @@ Mặt có sẵn trong mẫu (vd. mẫu door có `TimCua`, `TimTuong`, `Nguong`) 
 Mã lỗi của bộ dựng: TV tệp, TS tham số, CT công thức, MP mặt tham chiếu, KT kích thước, QT quy tắc,
 BD biên dạng, KH khối, LO bảng loại, MA yêu cầu của mẫu, NK nét ký hiệu.
 
-Ví dụ tham khảo: `INB-CuaDi-Go-1Canh.ifa` (10 tham số, 12 mặt, 12 kích thước, 2 quy tắc, 4 khối đặc + 1 khối khoét, 3 nét ký hiệu, 4 type).
+Cửa đi: xem [mau-cua-di.md](mau-cua-di.md). Ví dụ tham khảo: `INB-CuaDi-Go-1Canh.ifa` (10 tham số, 12 mặt, 12 kích thước, 2 quy tắc, 4 khối đặc + 1 khối khoét, 3 nét ký hiệu, 4 type).
 
 ## 3. Nhóm và mẫu
 
@@ -71,10 +72,36 @@ Tối thiểu mỗi family:
 | Mat... | type, material | mỗi phần một vật liệu |
 | Code | type, text | mã cấu kiện / vật tư (nếu cần) |
 
+### 5.1 Bộ tham số cửa đi, cửa sổ (theo `INB-CuaDi-Go-1Canh`, `INB-CuaDi-Nhom-1Canh`)
+
+Dùng đúng khoá dưới đây để các family cửa thống nhất. Số trong ngoặc là mặc định của cửa nhôm 1 cánh (đề xuất, chờ duyệt).
+
+| Khoá | Tên | by | Ghi chú |
+|---|---|---|---|
+| W, H | Bề rộng lỗ, Chiều cao lỗ | type | kích thước lỗ tường |
+| Kb, Kd | Bản khuôn, Bề dày khuôn | type | (50, 70) |
+| Td | Bề dày cánh | type | (55) |
+| Bc, Bd | Bản đố cánh, Bản đố dưới cánh | type | cánh khung + kính (100, 150) |
+| Tk | Bề dày kính | type | (8) |
+| Tw | Bề dày tường chủ | instance | `hostParam` của mẫu door, lấy theo tường |
+| Lv | Lề khối khoét | type | cửa nhôm 20 mm; cửa gỗ, thép có nẹp che 10 mm (theo mẫu door) |
+| Tv | Bề dày khối khoét | instance | công thức `Tw + 2 * Lv` |
+| CungMo | Hiện cung mở cánh | instance, bool | `when` của nét cung mở (vùng quét cánh, LOD 350 mục 4) |
+| MatKhung / MatKhuon, MatCanh, MatKinh | Vật liệu ... | type, material | mỗi bộ phận một vật liệu |
+| HangSX | Hãng / hệ nhôm | type, text | mặc định "Chung" |
+
+Mặt tham chiếu đặt tên theo bộ phận + vị trí: `KhuonTrai`, `DoTren`, `KinhSau`, `KhoetTruoc`...
+
 ## 6. Mức chi tiết hiển thị **[cần chốt]**
 
 Coarse: nét ký hiệu 2D · Medium: khối đơn giản · Fine: khung, nẹp, tay nắm.
-Lưu ý: .ifa chưa thấy cơ chế bật tắt theo mức chi tiết (xem [tieu-chi-lod350.md §4](tieu-chi-lod350.md)).
+
+Bộ dựng có sẵn trường (đọc trong `family-core.js`, 2026-12-11):
+- `lod` của nét, `show.lod` của khối: danh sách trong `coarse`, `medium`, `fine`. Ghi chú trong code: khung nhìn chưa có Mức chi tiết,
+  bản hiện tại vẽ mọi nét. Chưa thử trong InnoBIM.
+- Bật tắt theo tham số: tham số `bool` + `when` trên khối, nét. Đã thử bằng bộ dựng (`CungMo` = false ẩn cung mở); chưa thử trong InnoBIM.
+
+Xem [tieu-chi-lod350.md §4](tieu-chi-lod350.md).
 
 ## 7. Tiêu chí đạt
 

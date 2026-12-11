@@ -1,0 +1,62 @@
+{
+  "cases": [
+    {
+      "name": "3000x2400 mặc định: dựng đủ, cánh 750, kính 590x2150x8",
+      "type": "3000x2400",
+      "expect": {
+        "ok": true, "noWarn": true,
+        "show": ["C1Kinh", "C2Kinh", "C3Kinh", "C4Kinh", "RayDuoi", "TruotTrai", "TruotPhai", "TruotTraiDung", "TruotPhaiDung"],
+        "value": { "Bw": 750, "Lk": 18.5, "Tv": 240 },
+        "size": { "C1Kinh": [590, 2150, 8], "C3Kinh": [590, 2150, 8] },
+        "plane": { "KhuonTrai": -1450, "C1Phai": -700, "C2Trai": -750, "C3Phai": 750, "C4Trai": 700,
+                   "RaySauS": -50, "RaySauT": -5, "RayTruocS": 5, "RayTruocT": 50, "KinhSauS": -31.5, "KinhTruocT": 31.5 }
+      }
+    },
+    {
+      "name": "3600x2400: cánh 900, kính rộng 740, chồng mí 50",
+      "type": "3600x2400",
+      "expect": {
+        "ok": true, "noWarn": true,
+        "value": { "Bw": 900 },
+        "size": { "C2Kinh": [740, 2150, 8], "C4Kinh": [740, 2150, 8] },
+        "plane": { "C1Phai": -850, "C2Trai": -900, "C3Phai": 900, "C4Trai": 850 }
+      }
+    },
+    {
+      "name": "Tắt KyHieuTruot → ẩn mũi tên mặt bằng, mặt đứng vẫn còn",
+      "type": "3000x2400",
+      "inst": { "KyHieuTruot": false },
+      "expect": { "ok": true, "hide": ["TruotTrai", "TruotPhai"], "show": ["TruotTraiDung", "TruotPhaiDung", "C2Kinh", "C3Kinh"] }
+    },
+    {
+      "name": "Cánh quá hẹp (W=2000, Bc=200: cánh 500 ≤ 600) → bị chặn",
+      "type": "3000x2400",
+      "typeValues": { "W": 2000, "Bc": 200 },
+      "expect": { "ok": false, "error": ["Cánh quá hẹp"] }
+    },
+    {
+      "name": "Kính dày bằng cánh (Tk=Td=40) → bị chặn",
+      "type": "3000x2400",
+      "typeValues": { "Tk": 40, "Td": 40 },
+      "expect": { "ok": false, "error": ["Kính phải mỏng hơn cánh"] }
+    },
+    {
+      "name": "Cánh dày 60 trong khuôn 100 (2x60+10 > 100) → bị chặn",
+      "type": "3000x2400",
+      "typeValues": { "Td": 60 },
+      "expect": { "ok": false, "error": ["Khuôn không đủ dày cho 2 ray cánh"] }
+    },
+    {
+      "name": "Chồng mí 100 > bản đố 80 → cảnh báo, vẫn dựng",
+      "type": "3000x2400",
+      "typeValues": { "Ch": 100 },
+      "expect": { "ok": true, "warn": ["Chồng mí rộng hơn đố đứng"], "value": { "Bw": 775 } }
+    },
+    {
+      "name": "Tường mỏng hơn khuôn (Tw=80) → cảnh báo, vẫn dựng",
+      "type": "3000x2400",
+      "inst": { "Tw": 80 },
+      "expect": { "ok": true, "warn": ["Khuôn dày hơn tường chủ"] }
+    }
+  ]
+}
