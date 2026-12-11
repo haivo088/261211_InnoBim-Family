@@ -36,8 +36,8 @@ Trạng thái: `-` chưa làm · `Đ` đang làm · `X` xong (đã kiểm + mở
 | 3 | INB-CuaDi-Nhom-Truot2Canh | door | 1600×2200, 2000×2400 | Đ |
 | 4 | INB-CuaDi-Nhom-Truot4Canh | door | 3000×2400, 3600×2400 | Đ |
 | 5 | INB-CuaDi-Thep-ChongChay1Canh | door | 900×2200, 1000×2200 | Đ |
-| 6 | INB-CuaDi-Thep-ChongChay2Canh | door | 1400×2200, 1600×2200 | Đ |
-| 7 | INB-CuaDi-Thep-Cuon | door | 3000×3000, 4000×3500 | Đ |
+| 6 | INB-CuaDi-Thep-ChongChay2Canh | door | 1100×2200, 1400×2200, 1600×2200 | Đ |
+| 7 | INB-CuaDi-Thep-Cuon | door | 2800×2400 (mặc định, theo ảnh), 3000×3000, 4000×3500 | Đ |
 | 8 | INB-CuaSo-Nhom-1Canh (mở quay) | window | 600×1200, 800×1400 | Đ |
 | 9 | INB-CuaSo-Nhom-MoHat | window | 600×600, 800×600 | Đ |
 | 10 | INB-CuaSo-Nhom-Truot2Canh | window | 1200×1400, 1600×1400 | Đ |
@@ -45,6 +45,12 @@ Trạng thái: `-` chưa làm · `Đ` đang làm · `X` xong (đã kiểm + mở
 | 12 | INB-CuaSo-Nhom-LaSach | window | 600×600, 800×800 | Đ |
 | 13 | INB-ThietBiVS-Kinh-VachTam | generic | Thang-900, Goc-900x900 | Đ |
 | 14 | INB-ThietBiVS-Compact-VachNganWC | generic | buồng 900×1500 | Đ |
+| 35 | INB-CuaDi-Nhom-TruotGoc | góc 90° cố định, không trụ góc; nhánh 1 (W) trong tường chủ, nhánh 2 (W2) vuông góc về mặt trước (Space lật về sau); mỗi nhánh cánh cố định phía ngoài góc + cánh trượt phía trong, 2 cánh trượt gặp nhau ở góc, trượt ra xa góc; chia cánh quanh tim mỗi nhánh (ảnh ghi 900/950, 1050/1000: family ra 925/915, 1025/970 vì chồng mí 50); khuôn 50×110, ray dưới 50 (H 2500 = 50 + cánh 2400 + 50 như ảnh), cánh 45, đố 80, đố dưới 100, kính 8; tay nắm + đế khoá như #3 ở đố phía chồng mí mỗi cánh trượt, mặt trong góc; lanh tô chữ L 2 nhánh gối ở 2 đầu ngoài, bổ trụ ở 2 đầu ngoài (góc không trụ), đá ngưỡng chữ L; tường nhánh 2 giả định dày Tw, khuôn lùi Ek như nhánh 1 | nhánh 2 không khoét tường thứ hai (chỉ tường chủ bị khoét); góc khác 90°; góc bên trái (chưa có bool đổi bên); khoá góc, gioăng góc |
+| 33 | INB-CuaDi-Nhom-LaSach2Canh (cửa nhôm lá sách 2 cánh, từ ảnh mẫu) | door | 1125×1400, 1200×1600 | Đ |
+| 34 | INB-CuaDi-Nhom-2CanhKinhTren (cửa nhôm kính 2 cánh + ô kính cố định phía trên, từ ảnh mẫu) | door | 1400×2420, 1800×2520 | Đ |
+| 35 | INB-CuaDi-Nhom-TruotGoc (cửa nhôm kính trượt góc 90°, 2 nhánh, từ ảnh mẫu) | door | 1900+2100×2500, 1600+1600×2400 | Đ |
+| 36 | INB-CuaDi-Nhom-Truot3Canh (cửa nhôm kính 3 cánh trượt lồng, 3 ray, từ ảnh mẫu) | door | 2850×2600, 2400×2400, 3600×2600 | Đ |
+| 37 | INB-CuaDi-Nhom-Truot6Canh (cửa nhôm kính 6 cánh trượt, 3 ray, từ ảnh mẫu 6125×3100; rev 1 2026-12-11) | door | 6125×3100, 4800×2700 | Đ |
 
 ### Ưu tiên 2: thiết bị và nội thất bổ sung
 
@@ -89,11 +95,12 @@ xem ảnh preview trong bảng thư viện. Lần đầu (#1): ghi lại cách n
 |---|---|---|---|
 | 1 | INB-CuaDi-Nhom-1Canh | Kb 50, Kd 70, Td 55, Bc 100, Bd 150, Tk 8 | |
 | 2 | INB-CuaDi-Kinh-2Canh | Đã duyệt (2026-12-11): kính 12; khe cạnh/giữa/trên 5, dưới 10; kẹp 190×60×40; tay nắm 600 bản 32 hở 50, cách mép 80, tâm cao 1050. Cần duyệt: hộp bản lề sàn 300×100 sâu 60, đầu hộp ngang mép ngoài kính, bật tắt `HopBanLe` | khoét sàn cho hộp (hộp chồng lên sàn) |
-| 3 | INB-CuaDi-Nhom-Truot2Canh | khuôn 50×110 (dày = 2 cánh + khe + gờ 5 mỗi bên), ray dưới 20, cánh 45, khe 2 ray 10, chồng mí 50, đố 80, đố dưới 100, kính 8 | |
-| 4 | INB-CuaDi-Nhom-Truot4Canh | như #3 (khuôn 50×110); type 3000x2400, 3600x2400 | |
+| 3 | INB-CuaDi-Nhom-Truot2Canh | khuôn 50×110 (dày = 2 cánh + khe + gờ 5 mỗi bên), ray dưới 20, cánh 45, khe 2 ray 10, chồng mí 50, đố 80, đố dưới 100, kính 8. LOD 350 (rev 2): tay nắm đứng 150×20 nhô 30, đế khoá 40×200×10, tâm cao 1000, giữa đố ngoài; tay nắm chỉ mặt ngoài mỗi cánh (mặt kia tay nắm âm, không dựng); `Ek + Kd <= Tw` để warn | bánh xe, khoá chồng mí, chổi quét (LOD 400 / trong đố) |
+| 36 | INB-CuaDi-Nhom-Truot3Canh | theo ảnh 2850×2600: khuôn 50 (ảnh), khuôn sâu 165 = 3 cánh 45 + 2 khe 10 + gờ 5×2, ray dưới 50 (đọc từ số 50 dưới chân ảnh), chồng mí 41 (suy từ ảnh: 3×944 − 2750 = 2×41), đố 80, đố dưới 100, kính 8; cánh 1 cố định ray sau, cánh 2, 3 trượt trái; tay nắm chỉ cánh 3 (đố sát khuôn phải, mặt trước); khuôn trên 6 nêm. Chưa rõ: số 25 ở đỉnh mặt cắt (đang hiểu là khe/đỉnh khuôn, H = 2600 phủ bì khuôn); 2850 là phủ bì khuôn hay lỗ tường | bánh xe, khoá chồng mí, chổi quét, bộ kéo cánh lồng (LOD 400 / trong đố) |
+| 4 | INB-CuaDi-Nhom-Truot4Canh | như #3 (khuôn 50×110); type 3000x2400, 3600x2400. LOD 350 (rev 2): như #3; tay nắm chỉ 2 cánh giữa, ở đố tim cửa (mặt trước); cánh biên không tay nắm; khuôn trên 6 nêm, cảnh báo bước > 700 | bánh xe, khoá chồng mí, chổi quét (LOD 400 / trong đố) |
 | 5 | INB-CuaDi-Thep-ChongChay1Canh | khuôn 50×110, gờ chặn 15, cánh 50, ô kính 300×500 đáy +1100 kính 20, tay co 280×60×50 cách bản lề 100, EI60 | |
 | 6 | INB-CuaDi-Thep-ChongChay2Canh | như #5, 2 cánh bằng nhau; cảnh báo cỡ > 2000x2400 | cánh lệch (chính/phụ), nẹp che khe giữa, bộ điều phối cánh |
-| 7 | INB-CuaDi-Thep-Cuon | cách lắp (áp mặt tường, ray ngoài lỗ); ray U 60×50 dày 2, lá 20, thanh đáy 60×40, hộp 450×450; cảnh báo W > 6000 | trục, mô tơ |
+| 7 | INB-CuaDi-Thep-Cuon | cách lắp (áp mặt tường, ray ngoài lỗ); ray U 60×50 dày 2, lá 20, thanh đáy 60×40, hộp 400×800 dạng vỏ tôn 2 mm (Dh 800 đo từ ảnh, chờ duyệt). LOD 350 (rev 2): trục cuốn Ø300 + mô tơ Ø150×300 (hình trụ), 6 điểm neo mỗi ray (60×100×60), lanh tô, bổ trụ; cảnh báo W > 6000 | tay quay, bộ điều khiển, lò xo, nan lá, đá ngưỡng, vùng tiếp cận |
 | 8 | INB-CuaSo-Nhom-1Canh | khuôn 50×70, cánh 55, đố cánh 70, kính 8, tay nắm 120 nhô 40; CungMo mặc định tắt; cảnh báo W > 900; xem Cao độ đáy lỗ 900 | bậu, lanh tô, bản lề phải (dùng lật hướng) |
 | 9 | INB-CuaSo-Nhom-MoHat | như #8; bản lề trên, tay nắm nằm ngang giữa đố dưới; mặt bằng: hình chiếu cánh hất (CungMo, mặc định tắt) sâu Dm 150; cảnh báo H > 900 | bậu, lanh tô, bản lề ma sát / tay chống, cánh mở nghiêng trong 3D |
 | 10 | INB-CuaSo-Nhom-Truot2Canh | khuôn 50×100 4 cạnh (dày = 2 cánh + khe + gờ 5 mỗi bên), cánh 40, khe 2 ray 10, chồng mí 40, đố cánh 60 (4 đố bằng nhau), kính 8; mũi tên trượt mặt bằng mặc định bật; cảnh báo cánh > 1200 | bậu, lanh tô, tay nắm / khoá chồng mí, lưới chống muỗi |

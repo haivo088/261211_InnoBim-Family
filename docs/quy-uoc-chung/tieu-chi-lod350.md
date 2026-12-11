@@ -1,6 +1,6 @@
 # Tiêu chí family đạt LOD 350
 
-Nguồn: BIMForum LOD Specification; QĐ 348/QĐ-BXD (2021) dùng cùng thang LOD 100–500.
+Nguồn: BIMForum LOD Specification (bản 2024 cho cửa đi: [mau-cua-di.md mục 6.0](mau-cua-di.md)); QĐ 348/QĐ-BXD (2021) dùng cùng thang LOD 100–500.
 Nội dung dưới đây là diễn giải để áp dụng cho family InnoBIM, không phải văn bản gốc:
 đối chiếu với bản BIMForum hiện hành trước khi đưa vào quy định công ty.
 
@@ -12,7 +12,7 @@ Kiểm tự động: `node scripts/kiem-ifa.mjs --lod350 <file|thư mục>` (m�
 |---|---|
 | 300 | Đúng đối tượng cụ thể: kích thước, hình dạng, vị trí, hướng thật |
 | **350** | **300 + chỗ tiếp giáp với cấu kiện khác**: liên kết, gối đỡ, neo, vùng thao tác, để phối hợp giữa các bộ môn |
-| 400 | Đủ để chế tạo, lắp đặt: chi tiết, phụ kiện, vít, gioăng |
+| 400 | Đủ để chế tạo, lắp đặt: chi tiết chế tạo của phụ kiện, vít, gioăng |
 
 Câu hỏi kiểm nhanh: **bộ môn khác có phối hợp được với family này mà không phải đoán không?**
 
@@ -26,7 +26,7 @@ Câu hỏi kiểm nhanh: **bộ môn khác có phối hợp được với famil
 | 3 | Có bộ phận tiếp giáp: bản mã, giá đỡ, đế, khuôn âm tường | |
 | 4 | Vùng thao tác/khoảng trống là khối riêng, bật tắt được (cung mở cửa, khoảng trước xí/lavabo, lối bảo trì) | |
 | 5 | Điểm chèn và hướng đúng (tim cửa, cao độ sàn) | |
-| 6 | Không vẽ chi tiết LOD 400 (vít, phụ kiện nhỏ, gioăng) | |
+| 6 | Không vẽ chi tiết LOD 400 (vít, vít nở, gioăng, chi tiết chế tạo). Phụ kiện vận hành (bản lề, tay nắm, tay co, thanh thoát hiểm) dựng dạng bao: BIMForum 2024 B2050.10 mức 350 "hardware" | |
 | **Tham số** | | |
 | 7 | Kích thước là tham số gắn mặt tham chiếu, không ghi số cứng; có min/max; có quy tắc chặn giá trị vô lý | **LD7** |
 | 8 | Phân đúng tham số type (kích thước theo mẫu mã) và instance (cao độ đặt, cao lắp) | |
@@ -48,7 +48,7 @@ Câu hỏi kiểm nhanh: **bộ môn khác có phối hợp được với famil
 
 | Nhóm | Yêu cầu thêm ở LOD 350 |
 |---|---|
-| **Cửa đi / cửa sổ** | Khuôn, cánh theo biên dạng thật; lỗ chờ tường đúng; vị trí khuôn trong bề dày tường; chiều mở/trượt; vùng quét cánh; bậu, lanh tô; bề dày kính; cấp chống cháy với cửa chống cháy |
+| **Cửa đi / cửa sổ** | Khuôn, cánh theo biên dạng thật; lỗ chờ tường đúng; vị trí khuôn trong bề dày tường; chiều mở/trượt; vùng quét cánh; bậu, ngưỡng, lanh tô, bổ trụ; điểm neo; phụ kiện dạng bao; bề dày kính; cấp chống cháy với cửa chống cháy (cửa đi: [mau-cua-di.md mục 6](mau-cua-di.md); cửa sổ: [mau-cua-so.md mục 5](mau-cua-so.md), đề xuất) |
 | **Lan can** | Trụ, tay vịn, thanh/tấm chắn đúng bước; bản đế/neo vào sàn, bậc thang; chiều cao tính từ mặt đi |
 | **Cầu thang** | Cốn, mặt bậc, cổ bậc, chiếu nghỉ thật; liên kết với sàn/dầm; gối lan can; vùng thông thủy đầu người |
 | **Vách kính** | Đố đứng/ngang đúng tiết diện; bề dày tấm; bát liên kết mép sàn; khe hở với sàn |

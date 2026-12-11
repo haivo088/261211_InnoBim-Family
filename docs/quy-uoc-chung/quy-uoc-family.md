@@ -78,7 +78,7 @@ Dùng đúng khoá dưới đây để các family cửa thống nhất. Số tr
 
 | Khoá | Tên | by | Ghi chú |
 |---|---|---|---|
-| W, H | Bề rộng lỗ, Chiều cao lỗ | type | kích thước lỗ tường |
+| W, H | Bề rộng lỗ, Chiều cao lỗ | type | kích thước lỗ tường; cửa đi có khe lắp `Kl` ([mau-cua-di.md mục 6.1](mau-cua-di.md)): phủ bì khuôn, lỗ = `W + 2 * Kl` × `H + Kl` |
 | Kb, Kd | Bản khuôn, Bề dày khuôn | type | (50, 70) |
 | Td | Bề dày cánh | type | (55) |
 | Bc, Bd | Bản đố cánh, Bản đố dưới cánh | type | cánh khung + kính (100, 150) |

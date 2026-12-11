@@ -1,9 +1,11 @@
 // Kiểm tra file .ifa (hoặc family.json) bằng chính bộ dựng của InnoBIM, không cần mở phần mềm.
-// Dùng: node scripts/kiem-ifa.mjs [--lod350] <file.ifa|family.json|thư mục> [...]
+// Dùng: node scripts/kiem-ifa.mjs [--lod350] [--co-gian] <file.ifa|family.json|thư mục> [...]
 //   Luôn in ghi chú tiêu chí LOD 350 (LD7, LD10, LD16, LD18; xem docs/quy-uoc-chung/tieu-chi-lod350.md).
 //   LD18: có preview.png (trong .ifa, hoặc cạnh family.json), đúng PNG, <= 200 KB, vẽ từ đúng family.json này
 //         (dấu nguồn xem-truoc.mjs ghi trong ảnh; ảnh chưa có dấu: không cũ hơn family.json); tạo bằng scripts/xem-truoc.mjs.
-//   --lod350: ghi chú LOD 350 tính là lỗi (file không ĐẠT). Tham số -- khác: báo "Tham số lạ", thoát mã 2.
+//   --lod350: ghi chú LOD 350 tính là lỗi (file không ĐẠT).
+//   --co-gian: mô phỏng "Thử co giãn" của InnoBIM (scripts/co-gian.mjs): từng chiều dài ×0,5→1,5, mỗi bool lật một lần;
+//              ca trong min/max mà bị rule chặn hay không dựng được hình tính là lỗi. Tham số -- khác: báo "Tham số lạ", thoát mã 2.
 //   Thư mục: tìm family.json và *.ifa, bỏ qua assets/, node_modules/, thư mục bắt đầu bằng dấu chấm.
 //   Có thu.json cạnh family.json: chạy các ca thử hành vi (scripts/thu-family.mjs); ca sai tính là lỗi.
 // Biến môi trường INNOBIM_VIEWER: thư mục viewer/js của InnoBIM (mặc định theo bản cài cho người dùng hiện tại).
@@ -13,6 +15,7 @@ import vm from "node:vm";
 import os from "node:os";
 import { kiemLod350, bamNguon, DAU_NGUON } from "./kiem-lod350.mjs";
 import { chayThu } from "./thu-family.mjs";
+import { thuCoGian } from "./co-gian.mjs";
 
 const VIEWER = process.env.INNOBIM_VIEWER ||
   path.join(os.homedir(), "AppData/Local/InnoBIM/current/viewer/js");
@@ -89,10 +92,10 @@ async function kiemPreview(file) {
 }
 
 const args = process.argv.slice(2);
-for (const a of args) if (a.startsWith("--") && a !== "--lod350") { console.error("Tham số lạ: " + a); process.exit(2); }
-const LOD350 = args.includes("--lod350");
+for (const a of args) if (a.startsWith("--") && a !== "--lod350" && a !== "--co-gian") { console.error("Tham số lạ: " + a); process.exit(2); }
+const LOD350 = args.includes("--lod350"), COGIAN = args.includes("--co-gian");
 const files = args.filter(a => !a.startsWith("--")).flatMap(a => collect(a, []));
-if (!files.length) { console.error("Dùng: node scripts/kiem-ifa.mjs [--lod350] <file.ifa|family.json|thư mục> ..."); process.exit(2); }
+if (!files.length) { console.error("Dùng: node scripts/kiem-ifa.mjs [--lod350] [--co-gian] <file.ifa|family.json|thư mục> ..."); process.exit(2); }
 
 let bad = 0;
 for (const file of files) {
@@ -111,13 +114,16 @@ for (const file of files) {
     const lod = [...kiemLod350(fam, expectedName(file), id => tplText[id]), ...await kiemPreview(file)];
     const thuFile = path.basename(file).toLowerCase() === "family.json" && path.join(path.dirname(file), "thu.json");
     const thu = thuFile && fs.existsSync(thuFile) ? chayThu(InnoFamily, F, JSON.parse(bomOff(fs.readFileSync(thuFile, "utf8")))) : null;
-    const ok = errs.length === 0 && !(LOD350 && lod.length) && !(thu && thu.fail.length);
+    const cg = COGIAN ? thuCoGian(InnoFamily, F) : null;
+    const ok = errs.length === 0 && !(LOD350 && lod.length) && !(thu && thu.fail.length) && !(cg && cg.fail.length);
     if (!ok) bad++;
-    console.log(`${ok ? "ĐẠT " : "LỖI "} ${name}  (mẫu ${fam.template?.id}, ${names.length} type, ${errs.length} lỗi, ${warns.length} cảnh báo, LOD350: ${lod.length ? lod.length + " mục chưa đạt" : "đạt"}${thu ? `, thử: ${thu.pass}/${thu.pass + thu.fail.length} ca đạt` : ""})`);
+    console.log(`${ok ? "ĐẠT " : "LỖI "} ${name}  (mẫu ${fam.template?.id}, ${names.length} type, ${errs.length} lỗi, ${warns.length} cảnh báo, LOD350: ${lod.length ? lod.length + " mục chưa đạt" : "đạt"}${thu ? `, thử: ${thu.pass}/${thu.pass + thu.fail.length} ca đạt` : ""}${cg ? `, co giãn: ${cg.cases} ca, ${cg.blocked} bị chặn` : ""})`);
     for (const m of errs.slice(0, 5)) console.log("    lỗi: " + m);
     for (const m of warns.slice(0, 3)) console.log("    cảnh báo: " + m);
     for (const m of lod.slice(0, LOD350 ? 20 : 3)) console.log("    lod350: " + m);
     for (const f of thu?.fail || []) for (const m of f.msgs) console.log(`    thử "${f.name}": ${m}`);
+    for (const m of cg?.fail.slice(0, 10) || []) console.log("    co giãn: " + m);
+    if (cg?.fail.length > 10) console.log(`    co giãn: ... còn ${cg.fail.length - 10} chỗ`);
     if (lod.length > (LOD350 ? 20 : 3)) console.log(`    lod350: ... còn ${lod.length - (LOD350 ? 20 : 3)} mục`);
   } catch (e) {
     bad++;
