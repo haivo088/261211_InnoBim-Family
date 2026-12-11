@@ -1,0 +1,158 @@
+{
+  "format": "innoshared/1",
+  "params": [
+    {
+      "sid": "a7e2bcbba4214e999ad863a0bb1d0222",
+      "name": "Lớp bê tông bảo vệ",
+      "data": "length",
+      "group": "Khác",
+      "desc": "Khoảng từ mặt bê tông tới mép ngoài cốt thép gần nhất",
+      "code": "LopBeTongBaoVe",
+      "en": "Cover"
+    },
+    {
+      "sid": "489794bf79244e6fa918b6266dbe48ce",
+      "name": "Tên",
+      "data": "text",
+      "group": "Nhận diện",
+      "desc": "Tên cấu kiện",
+      "code": "Ten",
+      "en": "Name"
+    },
+    {
+      "sid": "265f844927764f3bb2163158fccb3ed6",
+      "name": "Chiều dài",
+      "data": "length",
+      "group": "Kích thước",
+      "desc": "Chiều dài cấu kiện",
+      "code": "L",
+      "en": "Length"
+    },
+    {
+      "sid": "26eeafda731d4199ac0c7ab49093150c",
+      "name": "Chiều rộng",
+      "data": "length",
+      "group": "Kích thước",
+      "desc": "Chiều rộng cấu kiện",
+      "code": "W",
+      "en": "Width"
+    },
+    {
+      "sid": "52d337168f3945f18282825fcfb29677",
+      "name": "Chiều cao",
+      "data": "text",
+      "group": "Kích thước",
+      "desc": "Chiều cao cấu kiện",
+      "code": "H",
+      "en": "Height"
+    },
+    {
+      "sid": "00ced77021c2413ab572e6112409e78e",
+      "name": "Đường kính",
+      "data": "length",
+      "group": "Kích thước",
+      "desc": "Đường kính cấu kiện",
+      "code": "D",
+      "en": "Diameter"
+    },
+    {
+      "sid": "a1efd37a1da34dc0bd8f4e7c4fc4f6da",
+      "name": "Bán kính",
+      "data": "length",
+      "group": "Kích thước",
+      "desc": "Bán kính cấu kiện",
+      "code": "R",
+      "en": "Radius"
+    },
+    {
+      "sid": "36994f2fb1c64c25b5de68675c424b2e",
+      "name": "Chiều sâu",
+      "data": "length",
+      "group": "Kích thước",
+      "desc": "Chiều sâu cấu kiện",
+      "code": "CS",
+      "en": "Depth"
+    },
+    {
+      "sid": "a37d8d117bed4e7aaafcbeda2b2aa937",
+      "name": "Diện tích",
+      "data": "area",
+      "group": "Khối lượng",
+      "desc": "Diện tích cấu kiện",
+      "code": "S",
+      "en": "Area"
+    },
+    {
+      "sid": "41425f52ae8a49a5a019ca97fed9bc82",
+      "name": "Thể tích",
+      "data": "volume",
+      "group": "Khối lượng",
+      "desc": "Thể tích cấu kiện",
+      "code": "V",
+      "en": "Volume"
+    },
+    {
+      "sid": "791385faec3e4d38bbcdfa00853aa822",
+      "name": "Chiều dày",
+      "data": "length",
+      "group": "Kích thước",
+      "desc": "Chiều dày cấu kiện",
+      "code": "T",
+      "en": "Thickness"
+    },
+    {
+      "sid": "b2f7896aafa34155959a136d0e242fb5",
+      "name": "Mã cấu kiện",
+      "data": "text",
+      "group": "Nhận diện",
+      "desc": "Mã hiệu cấu kiện",
+      "code": "Code",
+      "en": "Code"
+    },
+    {
+      "sid": "0dccdf29d95d4aa9aea6722798f2e83b",
+      "name": "Chiều dày cánh",
+      "data": "length",
+      "group": "Kết cấu",
+      "desc": "Chiều dày cánh thép hình chữ I",
+      "code": "tf",
+      "en": "tf"
+    },
+    {
+      "sid": "392714a342c640a68a10273cd7ad3a3d",
+      "name": "Chiều dày bụng",
+      "data": "length",
+      "group": "Kết cấu",
+      "desc": "Chiều dày bụng thép hình chữ I",
+      "code": "tw",
+      "en": "tw"
+    },
+    {
+      "sid": "d243eee0165f471eb562ffbebb555f58",
+      "name": "b",
+      "data": "length",
+      "group": "Kết cấu",
+      "desc": "Kích thước cấu kiện",
+      "code": "b1",
+      "en": "b"
+    },
+    {
+      "sid": "9754fb71f53c4903893cbff4d128f1c1",
+      "name": "h",
+      "data": "length",
+      "group": "Kết cấu",
+      "desc": "Kích thước cấu kiện",
+      "code": "h1",
+      "en": "h"
+    },
+    {
+      "sid": "eea78379f35a44ae9efbf97d92991292",
+      "name": "Số cấu kiện",
+      "data": "integer",
+      "group": "Cấu tạo",
+      "desc": "Số lượng cấu kiện, có thể là Array",
+      "code": "n",
+      "en": "Count"
+    }
+  ]
+}

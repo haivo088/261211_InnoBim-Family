@@ -1,0 +1,42 @@
+# STATE (ghi đè, ≤50 dòng)
+
+## Đang làm
+Làm thử #1 `INB-CuaDi-Nhom-1Canh`: đã viết, kiểm, đóng gói (2026-12-11). Chờ người dùng mở thử trong InnoBIM.
+
+## File kết quả
+- `docs/quy-uoc-chung/quy-uoc-family.md`: định dạng .ifa + quy ước (gộp từ dinh-dang-ifa, quy-uoc-family).
+- `docs/quy-uoc-chung/tieu-chi-lod350.md`: tiêu chí LOD 350 (18 mục chung + theo nhóm).
+- `docs/ke-hoach-trien-khai/ke-hoach-family.md`: 32 family cần làm; `bao-cao-ket-qua.md`: bảng kết quả.
+- `scripts/kiem-ifa.mjs`: kiểm .ifa/family.json bằng bộ dựng InnoBIM; `--lod350` dùng `scripts/kiem-lod350.mjs`.
+- `family/CuaDi/INB-CuaDi-Nhom-1Canh/family.json` (dựa trên mẫu Go-1Canh; thêm đố cánh Bc/Bd, kính Tk, bool `CungMo` bật tắt cung mở, text `HangSX`) → `INB-CuaDi-Nhom-1Canh.ifa` từ `node scripts/dong-goi-ifa.mjs family/CuaDi/INB-CuaDi-Nhom-1Canh/family.json --lod350`.
+- `scripts/thu-family.mjs` + `family/<Nhom>/<Ten>/thu.json`: ca thử hành vi (ok/error/warn/show/hide/value/plane/size), kiem-ifa tự chạy. Thay `thu-cua.mjs`.
+- `scripts/dong-goi-ifa.mjs`: kiểm rồi gói family.json (+preview.png, assets/) thành `<Ten>.ifa` bằng `InnoFamilyZip.pack`, đọc lại so byte.
+
+## Đã kiểm chứng (2026-12-11)
+- `node scripts/kiem-ifa.mjs "%LOCALAPPDATA%/InnoBIM/current/INB/Libraries"` → 44/44 family mẫu ĐẠT.
+- File sửa sai: bắt được lỗi mặt chưa khai (BD02), type dưới min (TS07), vi phạm quy tắc (QT01).
+- `dong-goi-ifa.mjs`: giải nén 44 .ifa mẫu ra scratchpad → gói lại → nội dung trùng 44/44, kiem-ifa 44/44 ĐẠT; family hỏng bị bỏ (KT01); gói lại không đổi nguồn → cùng byte. Chặn ghi vào ProgramData: chưa chạy thử thật.
+- `kiem-ifa.mjs --lod350` thư viện bản cài → 39/44 (5 thiếu thật: VachKinh×3, LanCan-Thep-Luoi, MoHinh-BeMay); family hỏng thử → bắt đủ 9 mục.
+
+- thu.json cửa 1 cánh: 6/6 ca đạt; bản sửa sai cố ý → bắt 5 lỗi, exit 1, dong-goi-ifa bỏ không gói; thư mục `family` và 44 family mẫu vẫn ĐẠT (thu.json không bị đọc nhầm là family).
+- INB-CuaDi-Nhom-1Canh: `kiem-ifa --lod350` ĐẠT 2/2 type (family.json và .ifa). Thử bằng InnoFamily.evaluate: kính 800x2200 rộng 500, cao 150→2050 mm; CungMo=false ẩn cung; W=600+Bc=150, Tk=Td=30 bị chặn (QT01); Tw=60 cảnh báo. Cách truyền giá trị: `evaluate(F,{type, typeValues:{..}, inst:{..}})`.
+
+## Đã chốt
+- Tiền tố `INB`; thứ tự ưu tiên theo ke-hoach-family mục 3; family mới để ở `family/<Nhom>/<Ten>/`.
+
+## Lỗi / câu hỏi tồn tại
+- Cách InnoBIM nạp family mới (chép vào `C:\ProgramData\InnoPro\INB\Libraries` hay nạp từ giao diện): chưa xác minh.
+- Thư mục cho family `generic`: `MoHinh` hay theo HangMuc: chờ chốt.
+- Nơi để file .ifa sau đóng gói: script mặc định cùng thư mục family (chưa chốt chính thức).
+- `INB-SharedParameter.json`: tham số `H` đang `data: text` (nghi phải là length); cách gắn `sid` vào family.json chưa rõ.
+- KB công ty (agentbus) chưa kết nối được.
+
+## Bước tiếp
+1. Người dùng mở `INB-CuaDi-Nhom-1Canh.ifa` trong InnoBIM: đặt vào tường, xem 3D/mặt bằng/mặt đứng, lật hướng, tắt CungMo; ghi cách nạp family.
+2. Duyệt thông số đề xuất (Kb 50, Kd 70, Td 55, Bc 100, Bd 150, Tk 8). Đạt → TT = X, ghi bao-cao-ket-qua, làm #2.
+
+## Cần đóng gói
+- (trống)
+
+## Model đề xuất
+- Family đầu tiên, script đóng gói: Opus. Tạo hàng loạt theo mẫu đã chạy trơn: Sonnet.
