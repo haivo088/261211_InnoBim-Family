@@ -10,3 +10,6 @@ node_modules/
 
 # CAD drawings (kept local only)
 /CAD/
+
+# dist family (kept local only)
+/dist/
