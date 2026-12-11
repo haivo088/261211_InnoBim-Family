@@ -253,7 +253,7 @@ function edgesOf(tris) {
 
 // Vẽ một khung nhìn vào cv (đã nhân SS). opt: { cutZ, lines: [[p,q]...] ký hiệu 2D, grid }
 function drawView(cv, V, tris, edges, prj, diag, opt) {
-  const eps = diag * 0.004 * 1; // dung sai độ sâu của nét
+  const eps = diag * 0.004; // dung sai độ sâu của nét
   const cutZ = opt.cutZ ?? null;
   if (opt.grid) { // lưới nền (vẽ trước, khối che lên)
     const { z, x0, x1, y0, y1, st } = opt.grid;
@@ -335,7 +335,7 @@ function render(fam, F, r) {
   downsample(cvP, prev, P, 0, 0);
 
   // xem-truoc.png: mặt bằng | mặt đứng | 3D
-  const PW = 380, PH = 380, HEAD = 44, W = PW * 3, H = HEAD + PH;
+  const PW = 380, PH = 380, HEAD = 52, W = PW * 3, H = HEAD + PH;
   const sheet = new Uint8Array(W * H * 3).fill(255);
   const panels = [
     ["MAT BANG" + (cut != null ? ` (CAT +${mm(cut)})` : " (NHIN TREN)"), VIEWS.plan, planTris, planEdges, { cutZ: cut, lines: linesPlan }, [...planTris.flatMap(t => t.v), ...linesPlan.flat()]],
@@ -350,8 +350,9 @@ function render(fam, F, r) {
   });
   for (let y = HEAD; y < H; y++) for (const x of [PW - 1, 2 * PW - 1]) sheet.set([200, 203, 208], (y * W + x) * 3);
   const dims = all.length ? `BAO X ${mm(hi[0] - lo[0])} Y ${mm(hi[1] - lo[1])} Z ${mm(hi[2] - lo[2])} MM` : "";
-  text(sheet, W, 8, 6, `${fam.name || ""}  TYPE ${r.type ?? typeName ?? "MAC DINH"}`, 2, [20, 22, 26]);
-  text(sheet, W, 8, 26, `${dims}   KHOI ${tris.length ? (b.info?.parts ?? "?") : 0}  TAM GIAC ${tris.length}`, 1, [90, 94, 102]);
+  const tn = typeName ?? fam.types?.default ?? fam.types?.rows?.[0]?.[0];
+  text(sheet, W, 8, 6, `${fam.name || ""}${tn != null ? "  TYPE " + tn : ""}`, 2, [20, 22, 26]);
+  text(sheet, W, 8, 28, dims, 2, [90, 94, 102]);
   return { prev: png(P, P, prev), sheet: png(W, H, sheet), tri: tris.length, dims };
 }
 

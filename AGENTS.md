@@ -17,7 +17,8 @@ InnoBIM là phần mềm riêng, không phải Revit. Family là file `.ifa` (ZI
 | `INB-SharedParameter.json` | Tham số dùng chung (mã, tên, kiểu) |
 | `family/<Nhom>/<Ten>/family.json` | Nguồn family do AI viết (một thư mục một family) |
 | `family/<Nhom>/<Ten>/thu.json` | Ca thử hành vi của family (kiem-ifa tự chạy) |
-| `scripts/` | Script kiểm tra, đóng gói |
+| `scripts/` | Script kiểm tra, vẽ ảnh xem trước, đóng gói |
+| `family/<Nhom>/<Ten>/preview.png`, `xem-truoc.png` | Ảnh do `xem-truoc.mjs` vẽ: preview gói vào .ifa; xem-truoc (mặt bằng, mặt đứng, 3D) để duyệt, không gói |
 
 ## Quy trình một family
 
@@ -25,8 +26,10 @@ InnoBIM là phần mềm riêng, không phải Revit. Family là file `.ifa` (ZI
 2. Viết `family/<Nhom>/<Ten>/family.json` theo [quy-uoc-family.md](docs/quy-uoc-chung/quy-uoc-family.md).
 3. Viết `thu.json` cạnh family.json (định dạng ở đầu `scripts/thu-family.mjs`; mẫu: `family/CuaDi/INB-CuaDi-Nhom-1Canh/thu.json`).
    Kiểm: `node scripts/kiem-ifa.mjs family/<Nhom>/<Ten>/family.json` → sửa tới khi ĐẠT mọi type và mọi ca thử.
-4. Đóng gói .ifa → người dùng mở thử trong InnoBIM, duyệt → đưa vào thư viện chung.
-5. Ghi một dòng vào `bao-cao-ket-qua.md`, cập nhật cột TT trong `ke-hoach-family.md`.
+4. Vẽ ảnh: `node scripts/xem-truoc.mjs family/<Nhom>/<Ten>/family.json`; xem `xem-truoc.png` thấy hình sai thì sửa trước khi mở InnoBIM.
+   Sửa family.json thì vẽ lại (LD18 báo ảnh cũ).
+5. Đóng gói .ifa → người dùng mở thử trong InnoBIM, duyệt → đưa vào thư viện chung.
+6. Ghi một dòng vào `bao-cao-ket-qua.md`, cập nhật cột TT trong `ke-hoach-family.md`.
 
 Vai trò: AI viết và sửa theo báo lỗi · script kiểm cấu trúc, công thức, quy tắc, dựng hình mọi type ·
 người duyệt danh mục, thông số và xem hình trong InnoBIM.
@@ -41,7 +44,10 @@ người duyệt danh mục, thông số và xem hình trong InnoBIM.
 ## Lệnh
 
 - Kiểm: `node scripts/kiem-ifa.mjs <file.ifa|family.json|thư mục>` (Node ≥18; dùng bộ dựng trong bản cài InnoBIM,
-  đổi chỗ bằng biến `INNOBIM_VIEWER`). Thêm `--lod350`: tiêu chí LD7, LD10, LD16 tính là lỗi.
+  đổi chỗ bằng biến `INNOBIM_VIEWER`). Thêm `--lod350`: tiêu chí LD7, LD10, LD16, LD18 tính là lỗi.
   Có `thu.json` cạnh family.json thì chạy luôn các ca thử; ca sai tính là lỗi (nên đóng gói cũng bị chặn).
+- Vẽ ảnh xem trước: `node scripts/xem-truoc.mjs <family.json|thư mục>` → `preview.png` (256×256, 3D) và `xem-truoc.png`
+  (mặt bằng cắt ở +1200, mặt đứng trước, 3D, kích thước bao) cạnh family.json. `--type <tên>`, `--cat <mm>` (≤0: không cắt);
+  file .ifa cần `--out <thư mục>`. Nét xanh dương = ký hiệu 2D, vùng xám đậm trên mặt bằng = phần bị cắt.
 - Đóng gói .ifa: `node scripts/dong-goi-ifa.mjs <family.json|thư mục>` → `<Ten>.ifa` cạnh family.json
   (kiểm trước, family LỖI thì không gói; `--out <thư mục>`, `--bo-kiem`, `--lod350`; không ghi vào bản cài/ProgramData).

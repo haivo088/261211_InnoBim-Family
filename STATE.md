@@ -10,6 +10,7 @@ Làm thử #1 `INB-CuaDi-Nhom-1Canh`: đã viết, kiểm, đóng gói (2026-12-
 - `scripts/kiem-ifa.mjs`: kiểm .ifa/family.json bằng bộ dựng InnoBIM; `--lod350` dùng `scripts/kiem-lod350.mjs`.
 - `family/CuaDi/INB-CuaDi-Nhom-1Canh/family.json` (dựa trên mẫu Go-1Canh; thêm đố cánh Bc/Bd, kính Tk, bool `CungMo` bật tắt cung mở, text `HangSX`) → `INB-CuaDi-Nhom-1Canh.ifa` từ `node scripts/dong-goi-ifa.mjs family/CuaDi/INB-CuaDi-Nhom-1Canh/family.json --lod350`.
 - `scripts/thu-family.mjs` + `family/<Nhom>/<Ten>/thu.json`: ca thử hành vi (ok/error/warn/show/hide/value/plane/size), kiem-ifa tự chạy. Thay `thu-cua.mjs`.
+- `scripts/xem-truoc.mjs`: dựng khối bằng InnoFamilySolid (manifold) → `preview.png` 256×256 (3D) + `xem-truoc.png` (mặt bằng cắt +1200 | mặt đứng | 3D). `kiem-ifa` thêm LD18 (có preview, PNG, ≤200 KB, không cũ hơn family.json).
 - `scripts/dong-goi-ifa.mjs`: kiểm rồi gói family.json (+preview.png, assets/) thành `<Ten>.ifa` bằng `InnoFamilyZip.pack`, đọc lại so byte.
 
 ## Đã kiểm chứng (2026-12-11)
@@ -20,6 +21,8 @@ Làm thử #1 `INB-CuaDi-Nhom-1Canh`: đã viết, kiểm, đóng gói (2026-12-
 
 - thu.json cửa 1 cánh: 6/6 ca đạt; bản sửa sai cố ý → bắt 5 lỗi, exit 1, dong-goi-ifa bỏ không gói; thư mục `family` và 44 family mẫu vẫn ĐẠT (thu.json không bị đọc nhầm là family).
 - INB-CuaDi-Nhom-1Canh: `kiem-ifa --lod350` ĐẠT 2/2 type (family.json và .ifa). Thử bằng InnoFamily.evaluate: kính 800x2200 rộng 500, cao 150→2050 mm; CungMo=false ẩn cung; W=600+Bc=150, Tk=Td=30 bị chặn (QT01); Tw=60 cảnh báo. Cách truyền giá trị: `evaluate(F,{type, typeValues:{..}, inst:{..}})`.
+
+- xem-truoc (2026-12-11): cửa 1 cánh vẽ đúng (cung mở, tam giác mở, kính); 44/44 family mẫu vẽ được (`--out` scratchpad, 11 s), preview 0.9–7.4 KB; xem bằng mắt: cửa, cầu thang LienBac. LD18: thiếu ảnh / ảnh cũ đều bị bắt; thư viện `--lod350` còn 5/44 (39 không có preview). Gói lại cửa có preview → .ifa ĐẠT `--lod350`.
 
 ## Đã chốt
 - Tiền tố `INB`; thứ tự ưu tiên theo ke-hoach-family mục 3; family mới để ở `family/<Nhom>/<Ten>/`.
@@ -32,7 +35,7 @@ Làm thử #1 `INB-CuaDi-Nhom-1Canh`: đã viết, kiểm, đóng gói (2026-12-
 - KB công ty (agentbus) chưa kết nối được.
 
 ## Bước tiếp
-1. Người dùng mở `INB-CuaDi-Nhom-1Canh.ifa` trong InnoBIM: đặt vào tường, xem 3D/mặt bằng/mặt đứng, lật hướng, tắt CungMo; ghi cách nạp family.
+1. Người dùng xem `family/CuaDi/INB-CuaDi-Nhom-1Canh/xem-truoc.png`, rồi mở `INB-CuaDi-Nhom-1Canh.ifa` trong InnoBIM (xem cả ảnh preview trong thư viện): đặt vào tường, xem 3D/mặt bằng/mặt đứng, lật hướng, tắt CungMo; ghi cách nạp family.
 2. Duyệt thông số đề xuất (Kb 50, Kd 70, Td 55, Bc 100, Bd 150, Tk 8). Đạt → TT = X, ghi bao-cao-ket-qua, làm #2.
 
 ## Cần đóng gói

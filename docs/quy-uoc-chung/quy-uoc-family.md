@@ -81,4 +81,4 @@ Lưu ý: .ifa chưa thấy cơ chế bật tắt theo mức chi tiết (xem [tie
 - `node scripts/kiem-ifa.mjs` ĐẠT với mọi type (thêm `--lod350` theo [tieu-chi-lod350.md](tieu-chi-lod350.md)).
 - Có `desc`, có `rules` chặn bộ giá trị vô lý.
 - Có `thu.json`: mỗi rule một ca bị chặn/cảnh báo, mỗi tham số bool một ca bật tắt, ít nhất một ca kiểm kích thước khối chính.
-- Tên đúng mục 4; có `preview.png` **[cần chốt]**.
+- Tên đúng mục 4; có `preview.png` (tạo bằng `node scripts/xem-truoc.mjs`, máy kiểm LD18).

@@ -1,6 +1,7 @@
 // Kiểm tra file .ifa (hoặc family.json) bằng chính bộ dựng của InnoBIM, không cần mở phần mềm.
 // Dùng: node scripts/kiem-ifa.mjs [--lod350] <file.ifa|family.json|thư mục> [...]
-//   Luôn in ghi chú tiêu chí LOD 350 (LD7, LD10, LD16; xem docs/quy-uoc-chung/tieu-chi-lod350.md).
+//   Luôn in ghi chú tiêu chí LOD 350 (LD7, LD10, LD16, LD18; xem docs/quy-uoc-chung/tieu-chi-lod350.md).
+//   LD18: có preview.png (trong .ifa, hoặc cạnh family.json và không cũ hơn nó), đúng PNG, <= 200 KB; tạo bằng scripts/xem-truoc.mjs.
 //   --lod350: ghi chú LOD 350 tính là lỗi (file không ĐẠT).
 //   Có thu.json cạnh family.json: chạy các ca thử hành vi (scripts/thu-family.mjs); ca sai tính là lỗi.
 // Biến môi trường INNOBIM_VIEWER: thư mục viewer/js của InnoBIM (mặc định theo bản cài cho người dùng hiện tại).
@@ -45,6 +46,23 @@ async function load(file) {
   return JSON.parse(bytes.toString("utf8"));
 }
 
+// LD18: ảnh xem trước. Trả danh sách ghi chú (rỗng = đạt).
+const PREVIEW_MAX = 200 * 1024;
+async function kiemPreview(file) {
+  let png, stale = false;
+  if (/\.ifa$/i.test(file)) png = (await InnoFamilyZip.readIfa(new Uint8Array(fs.readFileSync(file)))).preview;
+  else {
+    const p = path.join(path.dirname(file), "preview.png");
+    if (fs.existsSync(p)) { png = fs.readFileSync(p); stale = fs.statSync(p).mtimeMs < fs.statSync(file).mtimeMs; }
+  }
+  if (!png) return ["LD18 thiếu preview.png (tạo: node scripts/xem-truoc.mjs " + (/\.ifa$/i.test(file) ? "<family.json nguồn>" : file) + ")"];
+  const out = [];
+  if (!Buffer.from(png.buffer, png.byteOffset, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))) out.push("LD18 preview.png không phải ảnh PNG");
+  if (png.length > PREVIEW_MAX) out.push(`LD18 preview.png nặng ${Math.round(png.length / 1024)} KB (tối đa ${PREVIEW_MAX / 1024} KB)`);
+  if (stale) out.push("LD18 preview.png cũ hơn family.json: vẽ lại bằng scripts/xem-truoc.mjs");
+  return out;
+}
+
 const args = process.argv.slice(2);
 const LOD350 = args.includes("--lod350");
 const files = args.filter(a => !a.startsWith("--")).flatMap(a => collect(a, []));
@@ -64,7 +82,7 @@ for (const file of files) {
       for (const i of r.issues || []) (i.lv === "error" ? errs : warns).push(`[${t ?? "mặc định"}] ${i.code} ${i.msg}`);
       if (!r.geo && !(r.issues || []).some(i => i.lv === "error")) errs.push(`[${t}] không dựng được hình học`);
     }
-    const lod = kiemLod350(fam, expectedName(file), id => tplText[id]);
+    const lod = [...kiemLod350(fam, expectedName(file), id => tplText[id]), ...await kiemPreview(file)];
     const thuFile = path.basename(file).toLowerCase() === "family.json" && path.join(path.dirname(file), "thu.json");
     const thu = thuFile && fs.existsSync(thuFile) ? chayThu(InnoFamily, F, JSON.parse(fs.readFileSync(thuFile, "utf8"))) : null;
     const ok = errs.length === 0 && !(LOD350 && lod.length) && !(thu && thu.fail.length);

@@ -42,7 +42,7 @@ Câu hỏi kiểm nhanh: **bộ môn khác có phối hợp được với famil
 | **Tệp** | | |
 | 16 | Tên đúng quy ước `INB-<Nhóm>-<Vật liệu>-<Biến thể>`, khớp tên file/thư mục và mục `naming` | **LD16** |
 | 17 | Kiểm ĐẠT mọi type (`kiem-ifa.mjs`) | có sẵn |
-| 18 | Có ảnh xem trước (`preview.png`), dung lượng hợp lý | |
+| 18 | Có ảnh xem trước (`preview.png`), dung lượng hợp lý | **LD18** |
 
 ## 3. Yêu cầu riêng theo nhóm
 
@@ -73,19 +73,21 @@ Hai dòng "chưa thấy" chưa thử trong InnoBIM.
 
 ## 5. Máy kiểm những gì
 
-`scripts/kiem-lod350.mjs`, gọi từ `kiem-ifa.mjs`. Không cờ: chỉ in ghi chú `lod350:`; có `--lod350`: ghi chú tính là lỗi.
+`scripts/kiem-lod350.mjs` (LD7, LD10, LD16) và `kiem-ifa.mjs` (LD18), cùng chạy trong `kiem-ifa.mjs`. Không cờ: chỉ in ghi chú `lod350:`; có `--lod350`: ghi chú tính là lỗi.
 
 | Mã | Kiểm | Bỏ qua |
 |---|---|---|
 | LD7 | Tham số chiều dài nhóm "Kích thước" (hoặc không nhóm) không có công thức: phải có min và max, phải điều khiển hình học (dùng trong kích thước, khối, nét, family lồng, mẫu, hoặc qua công thức). Kích thước, khối, nét không chứa số mm khác 0 | Tham số có công thức (chỉ để hiển thị); tham số nhóm khác (vd. "Cốt thép"); số trong `rules` |
 | LD10 | Mỗi khối đặc có `mat` là tham số kiểu material; family lồng truyền tham số vật liệu cho thư viện con | Khối rỗng; family mà mẫu quản lý vật liệu (có `layers`, `builtin.structMaterial`, `join.mat`) |
 | LD16 | `name` khớp `INB-<Nhóm>[-...]` (chữ không dấu, số, gạch nối, tối đa 5 phần), bằng tên file .ifa hoặc tên thư mục chứa family.json; `naming.idc` là tiền tố, `naming.mat`, `naming.sub` có trong tên (so khi bỏ gạch nối) | Thư viện con không so tên file |
+| LD18 | Có `preview.png`: trong .ifa, hoặc cạnh family.json và không cũ hơn family.json; đúng chữ ký PNG; ≤ 200 KB. Tạo bằng `node scripts/xem-truoc.mjs <family.json>` (256×256, hình 3D, cùng cỡ ảnh mẫu InnoBIM) | |
 
 Tiền tố `INB` (đã chốt) đặt ở hằng `TIEN_TO` đầu `kiem-lod350.mjs`.
 
 ## 6. Kết quả trên thư viện bản cài (2026-12-11)
 
 `node scripts/kiem-ifa.mjs --lod350 "%LOCALAPPDATA%/InnoBIM/current/INB/Libraries"` → 39/44 đạt. Không cờ: 44/44 ĐẠT như cũ.
+Từ khi có LD18: 5/44 đạt (39 family mẫu không có `preview.png`; bảng dưới chưa ghi LD18).
 
 | Family | Mục chưa đạt |
 |---|---|
