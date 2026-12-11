@@ -7,3 +7,6 @@ node_modules/
 
 # Family sources (kept local only)
 /family/
+
+# CAD drawings (kept local only)
+/CAD/

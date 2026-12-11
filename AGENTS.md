@@ -1,64 +1,64 @@
-# InnoBim-Family: hướng dẫn cho AI
+# InnoBim-Family: guide for AI
 
-Mục tiêu: dùng AI tạo bộ thư viện family kiến trúc (.ifa) cho phần mềm InnoBIM,
-theo quy ước thống nhất, kiểm được bằng máy.
+Goal: use AI to build a library of architectural families (.ifa) for InnoBIM,
+following shared conventions, machine-checkable.
 
-InnoBIM là phần mềm riêng, không phải Revit. Family là file `.ifa` (ZIP chứa `family.json`).
-`family.json` là mô tả khai báo (mặt, kích thước, khối, bảng type): AI viết trực tiếp, không qua Revit.
+InnoBIM is its own software, not Revit. A family is a `.ifa` file (ZIP containing `family.json`).
+`family.json` is a declarative description (planes, dimensions, solids, type table): AI writes it directly, not via Revit.
 
-## Bản đồ thư mục
+## Folder map
 
-| Đường dẫn | Nội dung |
+| Path | Content |
 |---|---|
-| `docs/quy-uoc-chung/quy-uoc-family.md` | Định dạng .ifa, nơi để file, nhóm, đặt tên, tham số |
-| `docs/quy-uoc-chung/tieu-chi-lod350.md` | Tiêu chí LOD 350 và phần máy kiểm |
-| `docs/quy-uoc-chung/mau-cua-di.md` | Cửa đi: mẫu door, khung chung, kiểu cửa → family mẫu, nét ký hiệu, ca thử |
-| `docs/quy-uoc-chung/mau-cua-so.md` | Cửa sổ: mẫu window, chỗ khác cửa đi, kiểu cửa sổ → family mẫu |
-| `docs/ke-hoach-trien-khai/ke-hoach-family.md` | Danh sách family cần làm, trạng thái |
-| `docs/ke-hoach-trien-khai/bao-cao-ket-qua.md` | Ghi kết quả mỗi family làm xong |
-| `INB-SharedParameter.json` | Tham số dùng chung (mã, tên, kiểu) |
-| `family/<Nhom>/<Ten>/family.json` | Nguồn family do AI viết (một thư mục một family) |
-| `family/<Nhom>/<Ten>/thu.json` | Ca thử hành vi của family (kiem-ifa tự chạy) |
-| `scripts/` | Script kiểm tra, vẽ ảnh xem trước, đóng gói |
-| `dist/<Nhom>/<Ten>.ifa` | .ifa đã đóng gói, cùng bố cục thư viện InnoBIM (`Libraries/<Nhom>/`) |
-| `family/<Nhom>/<Ten>/preview.png`, `xem-truoc.png` | Ảnh do `xem-truoc.mjs` vẽ: preview gói vào .ifa; xem-truoc (mặt bằng, mặt đứng, 3D) để duyệt, không gói |
+| `docs/quy-uoc-chung/quy-uoc-family.md` | .ifa format, file locations, groups, naming, parameters |
+| `docs/quy-uoc-chung/tieu-chi-lod350.md` | LOD 350 criteria and the machine-checked part |
+| `docs/quy-uoc-chung/mau-cua-di.md` | Doors: door template, common frame, door kind → sample family, symbol lines, test cases |
+| `docs/quy-uoc-chung/mau-cua-so.md` | Windows: window template, differences from doors, window kind → sample family |
+| `docs/ke-hoach-trien-khai/ke-hoach-family.md` | Families to build, status |
+| `docs/ke-hoach-trien-khai/bao-cao-ket-qua.md` | Result log for each finished family |
+| `INB-SharedParameter.json` | Shared parameters (code, name, type) |
+| `family/<Nhom>/<Ten>/family.json` | Family source written by AI (one folder per family) |
+| `family/<Nhom>/<Ten>/thu.json` | Family behavior test cases (run automatically by kiem-ifa) |
+| `scripts/` | Check, preview-render, packaging scripts |
+| `dist/<Nhom>/<Ten>.ifa` | Packaged .ifa, same layout as the InnoBIM library (`Libraries/<Nhom>/`) |
+| `family/<Nhom>/<Ten>/preview.png`, `xem-truoc.png` | Rendered by `xem-truoc.mjs`: preview is packed into .ifa; xem-truoc (plan, front elevation, 3D) is for review, not packed |
 
-## Quy trình một family
+## Workflow for one family
 
-1. Chọn mẫu (template) và đọc một family mẫu cùng loại (cửa đi: đọc [mau-cua-di.md](docs/quy-uoc-chung/mau-cua-di.md), cửa sổ: [mau-cua-so.md](docs/quy-uoc-chung/mau-cua-so.md), rồi một family ở bảng mục 3).
-2. Viết `family/<Nhom>/<Ten>/family.json` theo [quy-uoc-family.md](docs/quy-uoc-chung/quy-uoc-family.md).
-3. Viết `thu.json` cạnh family.json (định dạng ở đầu `scripts/thu-family.mjs`; mẫu: `family/CuaDi/INB-CuaDi-Nhom-1Canh/thu.json`).
-   Kiểm: `node scripts/kiem-ifa.mjs family/<Nhom>/<Ten>/family.json` → sửa tới khi ĐẠT mọi type và mọi ca thử.
-4. Vẽ ảnh: `node scripts/xem-truoc.mjs family/<Nhom>/<Ten>/family.json`; xem `xem-truoc.png` thấy hình sai thì sửa trước khi mở InnoBIM.
-   Sửa family.json thì vẽ lại (preview.png giữ mã băm family.json; khác mã thì LD18 báo ảnh cũ).
-5. Đóng gói .ifa → người dùng mở thử trong InnoBIM, duyệt → đưa vào thư viện chung.
-6. Ghi một dòng vào `bao-cao-ket-qua.md`, cập nhật cột TT trong `ke-hoach-family.md`.
+1. Pick the template and read a sample family of the same kind (doors: read [mau-cua-di.md](docs/quy-uoc-chung/mau-cua-di.md), windows: [mau-cua-so.md](docs/quy-uoc-chung/mau-cua-so.md), then a family from the table in section 3).
+2. Write `family/<Nhom>/<Ten>/family.json` per [quy-uoc-family.md](docs/quy-uoc-chung/quy-uoc-family.md).
+3. Write `thu.json` next to family.json (format at the top of `scripts/thu-family.mjs`; sample: `family/CuaDi/INB-CuaDi-Nhom-1Canh/thu.json`).
+   Check: `node scripts/kiem-ifa.mjs family/<Nhom>/<Ten>/family.json` → fix until every type and every test case is ĐẠT.
+4. Render: `node scripts/xem-truoc.mjs family/<Nhom>/<Ten>/family.json`; if `xem-truoc.png` looks wrong, fix before opening InnoBIM.
+   After editing family.json, re-render (preview.png stores the family.json hash; on mismatch LD18 reports a stale image).
+5. Package .ifa → user test-opens in InnoBIM, approves → add to the shared library.
+6. Add one line to `bao-cao-ket-qua.md`, update the TT column in `ke-hoach-family.md`.
 
-Vai trò: AI viết và sửa theo báo lỗi · script kiểm cấu trúc, công thức, quy tắc, dựng hình mọi type ·
-người duyệt danh mục, thông số và xem hình trong InnoBIM.
+Roles: AI writes and fixes per error reports · scripts check structure, formulas, rules, build geometry for every type ·
+human approves the list, values, and views geometry in InnoBIM.
 
-## Nguyên tắc
+## Principles
 
-- Hình học bám mặt tham chiếu + kích thước gắn tham số; không ghi toạ độ cứng.
-- Đơn vị trong file: mm, độ.
-- Không chép đè thư viện trong bản cài hay `C:\ProgramData\InnoPro`: đề xuất → duyệt → chép, có bản lưu.
-- Không đưa dữ liệu dự án ra ngoài công ty.
+- Geometry follows reference planes + parameter-driven dimensions; no hard-coded coordinates.
+- Units in files: mm, degrees.
+- Never overwrite libraries in the install or `C:\ProgramData\InnoPro`: propose → approve → copy, with a backup.
+- Don't send project data outside the company.
 
-## Lệnh
+## Commands
 
-- Family trượt 2 cánh (cửa đi, cửa sổ) sinh từ một bộ cánh chung: `node scripts/sinh-truot.mjs [<Ten>] [--so]` (sửa script, không sửa family.json tay;
-  `--so`: chỉ so với family.json đang có, khác → exit 1). Rồi chạy lam-family.
-- Trọn bước 3–5 một lệnh: `node scripts/lam-family.mjs <family.json|thư mục>` → vẽ ảnh, kiểm `--lod350` (gồm thu.json), đóng gói, kiểm .ifa;
-  mỗi family một dòng ĐẠT/LỖI (lỗi: in phần cuối của bước hỏng). Chỉ nhận family trong `family/<Nhom>/<Ten>/` của repo.
-- Kiểm: `node scripts/kiem-ifa.mjs <file.ifa|family.json|thư mục>` (Node ≥18; dùng bộ dựng trong bản cài InnoBIM,
-  đổi chỗ bằng biến `INNOBIM_VIEWER`). Thêm `--lod350`: tiêu chí LD7, LD10, LD16, LD18 tính là lỗi.
-  Cờ lạ → `Tham số lạ`, thoát mã 2. Thư mục: chỉ kiểm `family.json` và `*.ifa` (bỏ qua `assets/`, `node_modules/`, thư mục bắt đầu bằng dấu chấm).
-  Có `thu.json` cạnh family.json thì chạy luôn các ca thử; ca sai tính là lỗi (nên đóng gói cũng bị chặn).
-  `cases` phải là mảng không rỗng; khoá lạ tính là lỗi; phần tử trong family lồng viết `<nestId>.<k>.<id>`.
-- Vẽ ảnh xem trước: `node scripts/xem-truoc.mjs <family.json|thư mục>` → `preview.png` (256×256, 3D) và `xem-truoc.png`
-  (mặt bằng cắt ở +1200, mặt đứng trước, 3D, kích thước bao) cạnh family.json. `--type <tên>`, `--cat <mm>` (≤0: không cắt);
-  file .ifa cần `--out <thư mục>`. Nét xanh dương = ký hiệu 2D, vùng xám đậm trên mặt bằng = phần bị cắt.
-- Đóng gói .ifa: `node scripts/dong-goi-ifa.mjs <family.json|thư mục>` → `dist/<Nhom>/<Ten>.ifa`
-  (kiểm trước, family LỖI thì không gói; `--out <thư mục>` → `<thư mục>/<Nhom>/<Ten>.ifa`, `--bo-kiem`, `--lod350`; không ghi vào bản cài/ProgramData).
-  Family không nằm ở `family/<Nhom>/<Ten>/` thì bị từ chối, trừ khi có `--out` (khi đó ghi `<thư mục>/<Ten>.ifa`).
-  Ngày trong ZIP cố định: cùng nguồn → cùng byte.
+- Two-leaf sliding families (doors, windows) are generated from one shared leaf set: `node scripts/sinh-truot.mjs [<Ten>] [--so]` (edit the script, not family.json by hand;
+  `--so`: only compare with the existing family.json, differs → exit 1). Then run lam-family.
+- Steps 3–5 in one command: `node scripts/lam-family.mjs <family.json|folder>` → render, check `--lod350` (incl. thu.json), package, check .ifa;
+  one ĐẠT/LỖI line per family (on error: prints the tail of the failed step). Only accepts families in the repo's `family/<Nhom>/<Ten>/`.
+- Check: `node scripts/kiem-ifa.mjs <file.ifa|family.json|folder>` (Node ≥18; uses the builder in the InnoBIM install,
+  relocate with env var `INNOBIM_VIEWER`). Add `--lod350`: criteria LD7, LD10, LD16, LD18 count as errors.
+  Unknown flag → `Tham số lạ`, exit code 2. Folder: checks only `family.json` and `*.ifa` (skips `assets/`, `node_modules/`, dot-folders).
+  If `thu.json` sits next to family.json its test cases run too; a failed case is an error (so packaging is blocked too).
+  `cases` must be a non-empty array; unknown keys are errors; elements in nested families are written `<nestId>.<k>.<id>`.
+- Render previews: `node scripts/xem-truoc.mjs <family.json|folder>` → `preview.png` (256×256, 3D) and `xem-truoc.png`
+  (plan cut at +1200, front elevation, 3D, overall dimensions) next to family.json. `--type <name>`, `--cat <mm>` (≤0: no cut);
+  .ifa files need `--out <folder>`. Blue lines = 2D symbols, dark grey on plan = cut parts.
+- Package .ifa: `node scripts/dong-goi-ifa.mjs <family.json|folder>` → `dist/<Nhom>/<Ten>.ifa`
+  (checks first, LỖI families are not packaged; `--out <folder>` → `<folder>/<Nhom>/<Ten>.ifa`, `--bo-kiem`, `--lod350`; never writes to the install/ProgramData).
+  Families outside `family/<Nhom>/<Ten>/` are rejected unless `--out` is given (then writes `<folder>/<Ten>.ifa`).
+  ZIP dates are fixed: same source → same bytes.
