@@ -4,3 +4,6 @@ node_modules/
 
 # Packed families: build output of dong-goi-ifa.mjs
 *.ifa
+
+# Family sources (kept local only)
+/family/

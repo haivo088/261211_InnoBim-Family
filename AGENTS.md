@@ -13,6 +13,7 @@ InnoBIM là phần mềm riêng, không phải Revit. Family là file `.ifa` (ZI
 | `docs/quy-uoc-chung/quy-uoc-family.md` | Định dạng .ifa, nơi để file, nhóm, đặt tên, tham số |
 | `docs/quy-uoc-chung/tieu-chi-lod350.md` | Tiêu chí LOD 350 và phần máy kiểm |
 | `docs/quy-uoc-chung/mau-cua-di.md` | Cửa đi: mẫu door, khung chung, kiểu cửa → family mẫu, nét ký hiệu, ca thử |
+| `docs/quy-uoc-chung/mau-cua-so.md` | Cửa sổ: mẫu window, chỗ khác cửa đi, kiểu cửa sổ → family mẫu |
 | `docs/ke-hoach-trien-khai/ke-hoach-family.md` | Danh sách family cần làm, trạng thái |
 | `docs/ke-hoach-trien-khai/bao-cao-ket-qua.md` | Ghi kết quả mỗi family làm xong |
 | `INB-SharedParameter.json` | Tham số dùng chung (mã, tên, kiểu) |
@@ -24,7 +25,7 @@ InnoBIM là phần mềm riêng, không phải Revit. Family là file `.ifa` (ZI
 
 ## Quy trình một family
 
-1. Chọn mẫu (template) và đọc một family mẫu cùng loại (cửa đi: đọc [mau-cua-di.md](docs/quy-uoc-chung/mau-cua-di.md) rồi một family ở bảng mục 3).
+1. Chọn mẫu (template) và đọc một family mẫu cùng loại (cửa đi: đọc [mau-cua-di.md](docs/quy-uoc-chung/mau-cua-di.md), cửa sổ: [mau-cua-so.md](docs/quy-uoc-chung/mau-cua-so.md), rồi một family ở bảng mục 3).
 2. Viết `family/<Nhom>/<Ten>/family.json` theo [quy-uoc-family.md](docs/quy-uoc-chung/quy-uoc-family.md).
 3. Viết `thu.json` cạnh family.json (định dạng ở đầu `scripts/thu-family.mjs`; mẫu: `family/CuaDi/INB-CuaDi-Nhom-1Canh/thu.json`).
    Kiểm: `node scripts/kiem-ifa.mjs family/<Nhom>/<Ten>/family.json` → sửa tới khi ĐẠT mọi type và mọi ca thử.
@@ -45,6 +46,8 @@ người duyệt danh mục, thông số và xem hình trong InnoBIM.
 
 ## Lệnh
 
+- Trọn bước 3–5 một lệnh: `node scripts/lam-family.mjs <family.json|thư mục>` → vẽ ảnh, kiểm `--lod350` (gồm thu.json), đóng gói, kiểm .ifa;
+  mỗi family một dòng ĐẠT/LỖI (lỗi: in phần cuối của bước hỏng). Chỉ nhận family trong `family/<Nhom>/<Ten>/` của repo.
 - Kiểm: `node scripts/kiem-ifa.mjs <file.ifa|family.json|thư mục>` (Node ≥18; dùng bộ dựng trong bản cài InnoBIM,
   đổi chỗ bằng biến `INNOBIM_VIEWER`). Thêm `--lod350`: tiêu chí LD7, LD10, LD16, LD18 tính là lỗi.
   Cờ lạ → `Tham số lạ`, thoát mã 2. Thư mục: chỉ kiểm `family.json` và `*.ifa` (bỏ qua `assets/`, `node_modules/`, thư mục bắt đầu bằng dấu chấm).

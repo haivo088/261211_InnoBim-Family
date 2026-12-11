@@ -35,10 +35,10 @@ Trạng thái: `-` chưa làm · `Đ` đang làm · `X` xong (đã kiểm + mở
 | 2 | INB-CuaDi-Kinh-2Canh (cường lực, bản lề sàn) | door | 1600×2400, 2000×2700 | Đ |
 | 3 | INB-CuaDi-Nhom-Truot2Canh | door | 1600×2200, 2000×2400 | Đ |
 | 4 | INB-CuaDi-Nhom-Truot4Canh | door | 3000×2400, 3600×2400 | Đ |
-| 5 | INB-CuaDi-Thep-ChongChay1Canh | door | 900×2200, 1000×2200 | - |
-| 6 | INB-CuaDi-Thep-ChongChay2Canh | door | 1400×2200, 1600×2200 | - |
-| 7 | INB-CuaDi-Thep-Cuon | door | 3000×3000, 4000×3500 | - |
-| 8 | INB-CuaSo-Nhom-1Canh (mở quay) | window | 600×1200, 800×1400 | - |
+| 5 | INB-CuaDi-Thep-ChongChay1Canh | door | 900×2200, 1000×2200 | Đ |
+| 6 | INB-CuaDi-Thep-ChongChay2Canh | door | 1400×2200, 1600×2200 | Đ |
+| 7 | INB-CuaDi-Thep-Cuon | door | 3000×3000, 4000×3500 | Đ |
+| 8 | INB-CuaSo-Nhom-1Canh (mở quay) | window | 600×1200, 800×1400 | Đ |
 | 9 | INB-CuaSo-Nhom-MoHat | window | 600×600, 800×600 | - |
 | 10 | INB-CuaSo-Nhom-Truot2Canh | window | 1200×1400, 1600×1400 | - |
 | 11 | INB-CuaSo-Nhom-CoDinh | window | 1000×1500, 1500×2000 | - |
@@ -80,7 +80,23 @@ Trạng thái: `-` chưa làm · `Đ` đang làm · `X` xong (đã kiểm + mở
 2. Làm thử #1 `INB-CuaDi-Nhom-1Canh` hết quy trình (viết → kiểm → đóng gói → mở trong InnoBIM). Đã viết, kiểm, đóng gói; chờ mở thử.
 3. Chạy trơn thì làm hàng loạt theo bảng (mỗi chat một nhóm).
 
-## 5. Chốt
+## 5. Chờ duyệt (đã kiểm, chờ mở thử trong InnoBIM)
+
+Mở thử: nạp `dist/<Nhom>/<Ten>.ifa` bằng "Nạp thư viện .ifa...", đặt vào tường, xem 3D / mặt bằng / mặt đứng, lật hướng, bật tắt bool hiển thị,
+xem ảnh preview trong bảng thư viện. Lần đầu (#1): ghi lại cách nạp family. Đạt → TT = X, ghi [bao-cao-ket-qua.md](bao-cao-ket-qua.md), xoá dòng ở đây.
+
+| # | Family | Thông số đề xuất cần duyệt | Chưa có |
+|---|---|---|---|
+| 1 | INB-CuaDi-Nhom-1Canh | Kb 50, Kd 70, Td 55, Bc 100, Bd 150, Tk 8 | |
+| 2 | INB-CuaDi-Kinh-2Canh | kính 12; khe cạnh/giữa/trên 5, dưới 10; kẹp 190×60×40; tay nắm 600 bản 32 hở 50, cách mép 80, tâm cao 1050 | hộp bản lề sàn |
+| 3 | INB-CuaDi-Nhom-Truot2Canh | khuôn 50×100, ray dưới 20, cánh 45, khe 2 ray 10, chồng mí 50, đố 80, đố dưới 100, kính 8 | |
+| 4 | INB-CuaDi-Nhom-Truot4Canh | như #3; type 3000x2400, 3600x2400 | |
+| 5 | INB-CuaDi-Thep-ChongChay1Canh | khuôn 50×110, gờ chặn 15, cánh 50, ô kính 300×500 đáy +1100 kính 20, tay co 280×60×50 cách bản lề 100, EI60 | |
+| 6 | INB-CuaDi-Thep-ChongChay2Canh | như #5, 2 cánh bằng nhau; cảnh báo cỡ > 2000x2400 | cánh lệch (chính/phụ), nẹp che khe giữa, bộ điều phối cánh |
+| 7 | INB-CuaDi-Thep-Cuon | cách lắp (áp mặt tường, ray ngoài lỗ); ray U 60×50 dày 2, lá 20, thanh đáy 60×40, hộp 450×450; cảnh báo W > 6000 | trục, mô tơ |
+| 8 | INB-CuaSo-Nhom-1Canh | khuôn 50×70, cánh 55, đố cánh 70, kính 8, tay nắm 120 nhô 40; CungMo mặc định tắt; cảnh báo W > 900; xem Cao độ đáy lỗ 900 | bậu, lanh tô, bản lề phải (dùng lật hướng) |
+
+## 6. Chốt
 
 - Đã chốt: tiền tố `INB`; thứ tự ưu tiên như mục 3.
 - Còn mở: thư mục cho family `generic` (nội thất, vệ sinh, thiết bị): theo HangMuc của sheet
