@@ -18,6 +18,7 @@ InnoBIM là phần mềm riêng, không phải Revit. Family là file `.ifa` (ZI
 | `family/<Nhom>/<Ten>/family.json` | Nguồn family do AI viết (một thư mục một family) |
 | `family/<Nhom>/<Ten>/thu.json` | Ca thử hành vi của family (kiem-ifa tự chạy) |
 | `scripts/` | Script kiểm tra, vẽ ảnh xem trước, đóng gói |
+| `dist/<Nhom>/<Ten>.ifa` | .ifa đã đóng gói, cùng bố cục thư viện InnoBIM (`Libraries/<Nhom>/`) |
 | `family/<Nhom>/<Ten>/preview.png`, `xem-truoc.png` | Ảnh do `xem-truoc.mjs` vẽ: preview gói vào .ifa; xem-truoc (mặt bằng, mặt đứng, 3D) để duyệt, không gói |
 
 ## Quy trình một family
@@ -27,7 +28,7 @@ InnoBIM là phần mềm riêng, không phải Revit. Family là file `.ifa` (ZI
 3. Viết `thu.json` cạnh family.json (định dạng ở đầu `scripts/thu-family.mjs`; mẫu: `family/CuaDi/INB-CuaDi-Nhom-1Canh/thu.json`).
    Kiểm: `node scripts/kiem-ifa.mjs family/<Nhom>/<Ten>/family.json` → sửa tới khi ĐẠT mọi type và mọi ca thử.
 4. Vẽ ảnh: `node scripts/xem-truoc.mjs family/<Nhom>/<Ten>/family.json`; xem `xem-truoc.png` thấy hình sai thì sửa trước khi mở InnoBIM.
-   Sửa family.json thì vẽ lại (LD18 báo ảnh cũ).
+   Sửa family.json thì vẽ lại (preview.png giữ mã băm family.json; khác mã thì LD18 báo ảnh cũ).
 5. Đóng gói .ifa → người dùng mở thử trong InnoBIM, duyệt → đưa vào thư viện chung.
 6. Ghi một dòng vào `bao-cao-ket-qua.md`, cập nhật cột TT trong `ke-hoach-family.md`.
 
@@ -45,9 +46,13 @@ người duyệt danh mục, thông số và xem hình trong InnoBIM.
 
 - Kiểm: `node scripts/kiem-ifa.mjs <file.ifa|family.json|thư mục>` (Node ≥18; dùng bộ dựng trong bản cài InnoBIM,
   đổi chỗ bằng biến `INNOBIM_VIEWER`). Thêm `--lod350`: tiêu chí LD7, LD10, LD16, LD18 tính là lỗi.
+  Cờ lạ → `Tham số lạ`, thoát mã 2. Thư mục: chỉ kiểm `family.json` và `*.ifa` (bỏ qua `assets/`, `node_modules/`, thư mục bắt đầu bằng dấu chấm).
   Có `thu.json` cạnh family.json thì chạy luôn các ca thử; ca sai tính là lỗi (nên đóng gói cũng bị chặn).
+  `cases` phải là mảng không rỗng; khoá lạ tính là lỗi; phần tử trong family lồng viết `<nestId>.<k>.<id>`.
 - Vẽ ảnh xem trước: `node scripts/xem-truoc.mjs <family.json|thư mục>` → `preview.png` (256×256, 3D) và `xem-truoc.png`
   (mặt bằng cắt ở +1200, mặt đứng trước, 3D, kích thước bao) cạnh family.json. `--type <tên>`, `--cat <mm>` (≤0: không cắt);
   file .ifa cần `--out <thư mục>`. Nét xanh dương = ký hiệu 2D, vùng xám đậm trên mặt bằng = phần bị cắt.
-- Đóng gói .ifa: `node scripts/dong-goi-ifa.mjs <family.json|thư mục>` → `<Ten>.ifa` cạnh family.json
-  (kiểm trước, family LỖI thì không gói; `--out <thư mục>`, `--bo-kiem`, `--lod350`; không ghi vào bản cài/ProgramData).
+- Đóng gói .ifa: `node scripts/dong-goi-ifa.mjs <family.json|thư mục>` → `dist/<Nhom>/<Ten>.ifa`
+  (kiểm trước, family LỖI thì không gói; `--out <thư mục>` → `<thư mục>/<Nhom>/<Ten>.ifa`, `--bo-kiem`, `--lod350`; không ghi vào bản cài/ProgramData).
+  Family không nằm ở `family/<Nhom>/<Ten>/` thì bị từ chối, trừ khi có `--out` (khi đó ghi `<thư mục>/<Ten>.ifa`).
+  Ngày trong ZIP cố định: cùng nguồn → cùng byte.

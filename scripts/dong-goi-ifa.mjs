@@ -1,7 +1,9 @@
 // Đóng gói family nguồn (family/<Nhom>/<Ten>/family.json) thành <Ten>.ifa bằng chính InnoFamilyZip.pack của InnoBIM.
 // Dùng: node scripts/dong-goi-ifa.mjs [--out <thư mục>] [--bo-kiem] [--lod350] <family.json|thư mục> [...]
 //   Gói gồm: family.json (bắt buộc), preview.png và assets/ nếu có trong cùng thư mục.
-//   Mặc định ghi <Ten>.ifa ngay trong thư mục family; --out: ghi tất cả vào một thư mục khác.
+//   Mặc định ghi dist/<Nhom>/<Ten>.ifa ở gốc repo (<Nhom> = tên thư mục cha của thư mục family, như family/<Nhom>/<Ten>/):
+//   dist/ cùng bố cục với thư viện InnoBIM (Libraries/<Nhom>/). --out <thư mục>: ghi <thư mục>/<Nhom>/<Ten>.ifa.
+//   family.json không nằm ở .../family/<Nhom>/<Ten>/: không biết nhóm, không gói; có --out thì ghi <thư mục>/<Ten>.ifa.
 //   Trước khi gói chạy scripts/kiem-ifa.mjs; family LỖI thì không gói. --bo-kiem: bỏ bước này. --lod350: chuyển cho bộ kiểm.
 //   Sau khi gói đọc lại .ifa (readIfa) và so family.json từng byte.
 //   Không ghi vào bản cài InnoBIM hay C:\ProgramData\InnoPro (chép vào thư viện là bước riêng, cần duyệt).
@@ -14,6 +16,7 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
+const DIST = path.join(HERE, "..", "dist");
 const VIEWER = process.env.INNOBIM_VIEWER ||
   path.join(os.homedir(), "AppData/Local/InnoBIM/current/viewer/js");
 vm.runInThisContext(fs.readFileSync(path.join(VIEWER, "family/family-zip.js"), "utf8"), { filename: "family-zip.js" });
@@ -70,10 +73,12 @@ function listAssets(dir, base, out) {
 const eq = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
 let bad = 0;
 for (const file of files) {
-  const dir = path.dirname(file), ten = path.basename(dir);
-  const dest = path.join(outDir ? path.resolve(outDir) : dir, ten + ".ifa");
+  const dir = path.dirname(file), ten = path.basename(dir), nhom = path.basename(path.dirname(dir));
+  const dungCho = path.basename(path.dirname(path.dirname(dir))).toLowerCase() === "family"; // family/<Nhom>/<Ten>/family.json
+  const dest = path.join(outDir ? path.resolve(outDir) : DIST, dungCho ? nhom : "", ten + ".ifa");
   const label = path.relative(process.cwd(), file) || file;
   try {
+    if (!dungCho && !outDir) throw new Error("không nằm ở family/<Nhom>/<Ten>/family.json nên không biết nhóm: chuyển vào đúng chỗ, hoặc dùng --out <thư mục> (ghi <thư mục>/" + ten + ".ifa)");
     if (forbidden(dest)) throw new Error("không ghi vào bản cài/thư viện dùng chung: " + dest);
 
     // 1. JSON đọc được, bỏ BOM (InnoBIM cảnh báo TV09 khi có BOM)
@@ -100,8 +105,8 @@ for (const file of files) {
     if (fs.existsSync(prev)) parts.push({ name: "preview.png", data: new Uint8Array(fs.readFileSync(prev)) });
     const ad = path.join(dir, "assets");
     if (fs.existsSync(ad) && fs.statSync(ad).isDirectory()) listAssets(ad, "assets", parts);
-    // Ngày trong ZIP = ngày sửa family.json: gói lại không đổi nguồn thì ra cùng byte
-    const bytes = await InnoFamilyZip.pack(parts, { date: fs.statSync(file).mtime });
+    // Ngày trong ZIP cố định (git không giữ ngày sửa file): gói lại không đổi nguồn thì ra cùng byte, ở mọi máy
+    const bytes = await InnoFamilyZip.pack(parts, { date: new Date(2000, 0, 1) });
 
     // 4. Đọc lại và so trước khi ghi
     const back = await InnoFamilyZip.readIfa(bytes);

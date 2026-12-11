@@ -66,10 +66,10 @@ Câu hỏi kiểm nhanh: **bộ môn khác có phối hợp được với famil
 | Vật liệu | Có (tham số `material`; tường/sàn/trần/mái lấy theo lớp của mẫu; kết cấu dùng `builtin.structMaterial`) |
 | Nét ký hiệu mặt bằng/mặt đứng | Có |
 | **Điểm nối cơ điện** (connector ống, gió, điện) | **Chưa thấy trong tài liệu**: family cơ điện ghi "LOD350" trong sheet có thể chưa đạt dòng "Thiết bị cơ điện" |
-| **Mức chi tiết, bật tắt hiển thị** | **Chưa thấy trong tài liệu**: tạm dùng tham số bool + `when` cho vùng thao tác |
+| **Mức chi tiết, bật tắt hiển thị** | Có trường `lod` (nét), `show.lod` (khối): coarse/medium/fine, nhưng bản hiện tại vẽ mọi nét. Bật tắt vùng thao tác: tham số bool + `when` (đã thử bằng bộ dựng với `INB-CuaDi-Nhom-1Canh`) |
 | Trường dữ liệu (mã phân loại, chống cháy, hãng) | Không có trường riêng: dùng tham số `text` |
 
-Hai dòng "chưa thấy" chưa thử trong InnoBIM.
+Dòng điểm nối cơ điện và dòng mức chi tiết chưa thử trong InnoBIM.
 
 ## 5. Máy kiểm những gì
 
@@ -77,10 +77,10 @@ Hai dòng "chưa thấy" chưa thử trong InnoBIM.
 
 | Mã | Kiểm | Bỏ qua |
 |---|---|---|
-| LD7 | Tham số chiều dài nhóm "Kích thước" (hoặc không nhóm) không có công thức: phải có min và max, phải điều khiển hình học (dùng trong kích thước, khối, nét, family lồng, mẫu, hoặc qua công thức). Kích thước, khối, nét không chứa số mm khác 0 | Tham số có công thức (chỉ để hiển thị); tham số nhóm khác (vd. "Cốt thép"); số trong `rules` |
+| LD7 | Tham số chiều dài nhóm "Kích thước" (hoặc không nhóm) không có công thức: phải có min và max, phải điều khiển hình học (dùng trong kích thước, khối, nét, family lồng, mẫu, hoặc qua công thức). Chỉ tính trường biểu thức; id, tên, khoá JSON không tính; ở mẫu chỉ tính giá trị trùng đúng khoá tham số. Kích thước, khối, nét không chứa số mm khác 0 | Tham số có công thức (chỉ để hiển thị); tham số nhóm khác (vd. "Cốt thép"); số trong `rules`. Chưa xét `planes[].offset` |
 | LD10 | Mỗi khối đặc có `mat` là tham số kiểu material; family lồng truyền tham số vật liệu cho thư viện con | Khối rỗng; family mà mẫu quản lý vật liệu (có `layers`, `builtin.structMaterial`, `join.mat`) |
 | LD16 | `name` khớp `INB-<Nhóm>[-...]` (chữ không dấu, số, gạch nối, tối đa 5 phần), bằng tên file .ifa hoặc tên thư mục chứa family.json; `naming.idc` là tiền tố, `naming.mat`, `naming.sub` có trong tên (so khi bỏ gạch nối) | Thư viện con không so tên file |
-| LD18 | Có `preview.png`: trong .ifa, hoặc cạnh family.json và không cũ hơn family.json; đúng chữ ký PNG; ≤ 200 KB. Tạo bằng `node scripts/xem-truoc.mjs <family.json>` (256×256, hình 3D, cùng cỡ ảnh mẫu InnoBIM) | |
+| LD18 | Có `preview.png`: trong .ifa, hoặc cạnh family.json; mã nguồn trong ảnh (chunk PNG `InnoBimNguon` = sha256 family.json, bỏ BOM, coi CRLF như LF) khớp family.json (ảnh cũ chưa có mã: so ngày sửa); đúng chữ ký PNG; ≤ 200 KB. Tạo bằng `node scripts/xem-truoc.mjs <family.json>` (256×256, hình 3D, cùng cỡ ảnh mẫu InnoBIM) | |
 
 Tiền tố `INB` (đã chốt) đặt ở hằng `TIEN_TO` đầu `kiem-lod350.mjs`.
 

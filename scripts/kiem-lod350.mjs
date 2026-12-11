@@ -3,6 +3,7 @@
 //   LD10 mọi khối đặc có vật liệu (tham số kiểu material)
 //   LD16 tên family đúng quy ước INB-<Nhóm>-<Vật liệu>-<Biến thể>, khớp mục naming
 // Trả về mảng chuỗi "LDxx thông báo"; mảng rỗng = đạt.
+import crypto from "node:crypto";
 
 export const TIEN_TO = "INB"; // đổi khi BTC chốt tiền tố
 const TEN_HOP_LE = new RegExp(`^${TIEN_TO}-[A-Z][A-Za-z0-9]*(-[A-Za-z0-9]+){0,3}$`);
@@ -10,6 +11,38 @@ const NHOM_KICH_THUOC = "Kích thước"; // LD7 chỉ xét tham số chiều d�
 const SO_CUNG = /(?<![\w.])(\d+(?:\.\d+)?)\s*mm\b/g;
 
 const keyRe = k => new RegExp(`(?<![\\w.])${k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\w])`);
+
+// LD18: dấu nguồn của preview.png. xem-truoc.mjs ghi vào chunk tEXt của PNG; kiem-ifa.mjs so với family.json
+// (không dựa ngày sửa file vì git không giữ). Bỏ BOM, xuống dòng CRLF = LF để khác máy/autocrlf vẫn khớp.
+export const DAU_NGUON = "InnoBimNguon";
+export const bamNguon = txt => "sha256:" + crypto.createHash("sha256")
+  .update(String(txt).replace(/^\uFEFF/, "").replace(/\r\n/g, "\n"), "utf8").digest("hex");
+
+// Chuỗi biểu thức trong kích thước, khối, nét, family lồng...: bỏ mã, tên, tên thuộc tính JSON và mã mặt tham chiếu
+// (from/to/eq/at, cặp mặt trong profile/path/holes); mảng chuỗi chỉ là biểu thức khi ở "d" (dời) hoặc "off" (lồng).
+const KHONG_PHAI_BT = new Set(["id", "name", "from", "to", "eq", "at", "kind", "shape", "mat", "sub", "view", "pathView",
+  "profileView", "rotAxis", "cuts", "lib", "type", "dir", "axis", "show", "gfx", "lod"]);
+function bieuThuc(v, key, out) {
+  if (typeof v === "string") out.push(v);
+  else if (Array.isArray(v)) {
+    if (v.every(x => typeof x === "string") && key !== "d" && key !== "off") return out;
+    for (const x of v) bieuThuc(x, key, out);
+  } else if (v && typeof v === "object")
+    for (const [k, x] of Object.entries(v)) if (!KHONG_PHAI_BT.has(k)) bieuThuc(x, k, out);
+  return out;
+}
+// Tham số mẫu dùng: giá trị trong mẫu đúng bằng mã tham số (hostParam "Tw", host.margin.param "Lv", stair.height "H"...);
+// bỏ mục mô tả, mã phân loại, mặt tham chiếu, mã khối/dòng lồng (vd. marks.prefix "D" không phải tham số D)
+const MAU_KHONG_PHAI_TS = new Set(["id", "key", "name", "note", "tip", "format", "prefix", "code", "qto", "data", "store",
+  "kind", "axis", "ref", "refs", "part", "sel", "class", "mat", "hosts", "draw", "body", "view", "en", "size", "folder",
+  "loadBearingMode", "form", "fn", "unit", "role", "agg", "text", "for", "level", "rule", "auto", "voids", "default",
+  "from", "to", "plane", "endPlanes", "end", "at", "rows", "nest", "solid"]);
+function thamSoMau(v, out) {
+  if (typeof v === "string") out.add(v);
+  else if (Array.isArray(v)) for (const x of v) thamSoMau(x, out);
+  else if (v && typeof v === "object") for (const [k, x] of Object.entries(v)) if (!MAU_KHONG_PHAI_TS.has(k)) thamSoMau(x, out);
+  return out;
+}
 
 // Chuỗi biểu thức có số mm khác 0 (toạ độ/khoảng cách ghi cứng)
 function soCung(obj) {
@@ -26,10 +59,11 @@ function ld7(fam, tplText, out, tag) {
     if (!p.formula && (p.min === undefined || p.max === undefined))
       out.push(`LD7 ${tag}tham số ${p.key} (${p.name}) thiếu min/max`);
 
-  // Tham số "điều khiển hình học": xuất hiện trong kích thước, khối, nét, family lồng, lõi, hoặc mẫu dùng;
+  // Tham số "điều khiển hình học": xuất hiện trong biểu thức của kích thước, khối, nét, family lồng, lõi, hoặc mẫu dùng;
   // lan theo công thức (tham số dùng trong công thức của tham số đang điều khiển cũng điều khiển).
-  const geoText = JSON.stringify([fam.dims, fam.solids, fam.lines, fam.nested, fam.core, fam.builtin, fam.join]) + tplText;
-  const driving = new Set(params.filter(p => keyRe(p.key).test(geoText)).map(p => p.key));
+  const geoText = bieuThuc([fam.dims, fam.solids, fam.lines, fam.nested, fam.core, fam.builtin, fam.join], "", []).join("\n");
+  const tplRefs = tplText ? thamSoMau(JSON.parse(tplText), new Set()) : new Set();
+  const driving = new Set(params.filter(p => tplRefs.has(p.key) || keyRe(p.key).test(geoText)).map(p => p.key));
   for (let changed = true; changed;) {
     changed = false;
     for (const p of params) if (driving.has(p.key) && p.formula)

@@ -1,7 +1,8 @@
 // Ảnh xem trước family: dựng khối bằng chính bộ dựng InnoBIM (InnoFamilySolid + manifold), vẽ ra PNG, không cần mở phần mềm.
 // Dùng: node scripts/xem-truoc.mjs [--type <tên type>] [--cat <mm>] [--out <thư mục>] <family.json|file.ifa|thư mục> [...]
 //   Ghi 2 ảnh cạnh family.json:
-//     preview.png    256x256, hình 3D (đúng cỡ ảnh mẫu của InnoBIM); dong-goi-ifa.mjs gói ảnh này vào .ifa (tiêu chí LD18)
+//     preview.png    256x256, hình 3D (đúng cỡ ảnh mẫu của InnoBIM); dong-goi-ifa.mjs gói ảnh này vào .ifa (tiêu chí LD18).
+//                    Kèm dấu nguồn (chunk tEXt "InnoBimNguon" = sha256 của family.json): kiem-ifa.mjs so để biết ảnh cũ.
 //     xem-truoc.png  tờ xem nhanh: mặt bằng | mặt đứng trước | 3D, kèm kích thước bao; KHÔNG gói vào .ifa
 //   --type: type để vẽ (mặc định type mặc định của family).
 //   --cat: cao độ mặt cắt mặt bằng so với gốc family, mm (mặc định 1200; <= 0: nhìn từ trên, không cắt).
@@ -16,6 +17,7 @@ import vm from "node:vm";
 import os from "node:os";
 import zlib from "node:zlib";
 import { pathToFileURL } from "node:url";
+import { bamNguon, DAU_NGUON } from "./kiem-lod350.mjs";
 
 const VIEWER = process.env.INNOBIM_VIEWER ||
   path.join(os.homedir(), "AppData/Local/InnoBIM/current/viewer/js");
@@ -174,7 +176,8 @@ function chunk(type, data) {
   out.writeUInt32BE(data.length, 0); td.copy(out, 4); out.writeUInt32BE(crc32(td), 8 + data.length);
   return out;
 }
-function png(w, h, rgb) {
+// text: { từ khoá: chuỗi latin1 } ghi thành chunk tEXt
+function png(w, h, rgb, text = {}) {
   const st = w * 3, raw = Buffer.alloc((st + 1) * h);
   for (let y = 0; y < h; y++) { // mỗi hàng chọn lọc None/Sub/Up cho tổng trị tuyệt đối nhỏ nhất
     const row = rgb.subarray(y * st, (y + 1) * st), up = y ? rgb.subarray((y - 1) * st, y * st) : null;
@@ -192,7 +195,8 @@ function png(w, h, rgb) {
   const ihdr = Buffer.alloc(13);
   ihdr.writeUInt32BE(w, 0); ihdr.writeUInt32BE(h, 4); ihdr[8] = 8; ihdr[9] = 2;
   return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk("IHDR", ihdr),
-    chunk("IDAT", zlib.deflateSync(raw, { level: 9 })), chunk("IEND", Buffer.alloc(0))]);
+    chunk("IDAT", zlib.deflateSync(raw, { level: 9 })),
+    ...Object.entries(text).map(([k, v]) => chunk("tEXt", Buffer.from(k + "\0" + v, "latin1"))), chunk("IEND", Buffer.alloc(0))]);
 }
 
 // ═══ Màu theo vật liệu ═══
@@ -304,7 +308,7 @@ const niceStep = v => { const p = 10 ** Math.floor(Math.log10(v)), m = v / p; re
 const mm = m => Math.round(m * 1000);
 
 // ═══ Một family ═══
-function render(fam, F, r) {
+function render(fam, F, r, nguon) {
   const b = InnoFamilySolid.build(F, r, { mesh: true });
   const color = colorOf(F, r);
   const tris = trisOf(b.mesh || {}, color);
@@ -316,7 +320,8 @@ function render(fam, F, r) {
   if (!tris.length && !linesPlan.length) throw Object.assign(new Error("không có khối hay nét nào để vẽ"), { code: "XT01" });
 
   const all = tris.flatMap(t => t.v);
-  const lo = [0, 1, 2].map(i => Math.min(...all.map(p => p[i]))), hi = [0, 1, 2].map(i => Math.max(...all.map(p => p[i])));
+  const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity]; // một vòng: lưới lớn không tràn ngăn xếp
+  for (const p of all) for (let i = 0; i < 3; i++) { if (p[i] < lo[i]) lo[i] = p[i]; if (p[i] > hi[i]) hi[i] = p[i]; }
   const diag = all.length ? Math.hypot(...sub(hi, lo)) : 1;
   const cut = cutMm > 0 && all.length && cutMm / 1000 > lo[2] && cutMm / 1000 < hi[2] ? cutMm / 1000 : null;
   const edges = edgesOf(tris), planEdges = pm ? edgesOf(planTris) : edges;
@@ -353,7 +358,7 @@ function render(fam, F, r) {
   const tn = typeName ?? fam.types?.default ?? fam.types?.rows?.[0]?.[0];
   text(sheet, W, 8, 6, `${fam.name || ""}${tn != null ? "  TYPE " + tn : ""}`, 2, [20, 22, 26]);
   text(sheet, W, 8, 28, dims, 2, [90, 94, 102]);
-  return { prev: png(P, P, prev), sheet: png(W, H, sheet), tri: tris.length, dims };
+  return { prev: png(P, P, prev, { [DAU_NGUON]: nguon }), sheet: png(W, H, sheet), tri: tris.length, dims };
 }
 
 // ═══ Chạy ═══
@@ -376,13 +381,14 @@ for (const file of files) {
     if (forbidden(dPrev)) throw new Error("không ghi vào bản cài/thư viện dùng chung: " + dir);
 
     let txt;
-    const fam = isIfa ? (await InnoFamilyZip.readIfa(new Uint8Array(fs.readFileSync(file)))).family
+    const ifa = isIfa ? await InnoFamilyZip.readIfa(new Uint8Array(fs.readFileSync(file))) : null;
+    const fam = isIfa ? ifa.family
       : JSON.parse((txt = fs.readFileSync(file, "utf8")).charCodeAt(0) === 0xFEFF ? txt.slice(1) : txt);
     const F = InnoFamily.prepare(fam);
     const r = InnoFamily.evaluate(F, typeName ? { type: typeName } : {});
     const errs = (r.issues || []).filter(i => i.lv === "error");
     if (errs.length || !r.geo) throw new Error("bộ giá trị còn lỗi, không vẽ: " + (errs.map(i => i.code + " " + i.msg).join("; ") || "không dựng được hình"));
-    const o = render(fam, F, r);
+    const o = render(fam, F, r, bamNguon(isIfa ? ifa.json : txt));
     fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(dPrev, o.prev);
     fs.writeFileSync(dSheet, o.sheet);
