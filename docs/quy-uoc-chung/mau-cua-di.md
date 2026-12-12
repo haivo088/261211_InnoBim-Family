@@ -202,3 +202,20 @@ Ghi chú:
 - Nhóm "Tiếp giáp" sửa được: thêm ca đổi giá trị khác mặc định, kiểm `size`/`plane` đi theo (vd. `Hlt` 300 → lanh tô `[.., 300, Tw]`, `LtDinh` = `H + Kl + 300`;
   `Glt` 300 → lanh tô rộng `W + 2*Kl + 600`; `Ko` 50 → nẹp ra ngoài `Kl + 50`); `value` `Nk` khi đổi `Nc`/`Nd`. Chạy thêm `kiem-ifa --co-gian`.
   Rule mới `Glt >= 200` và `Glt >= Bt` mỗi rule một ca warn (đã có ở cả 2 family).
+
+### 6.4 Lanh tô lồng, cục thí, khối lượng (mới: `CuaDi/INB-CuaDi-Nhom-1Canh` rev 4, 2026-12-12; chưa mở thử InnoBIM; 7 family còn lại chưa áp dụng)
+
+Nguồn: [cap-nhat-thong-tin.md](cap-nhat-thong-tin.md). Thay cho các dòng nêm chèn, lanh tô, bổ trụ của bảng 6.2 **chỉ ở family này**. Sinh bằng `scripts/sinh-cua-quay.mjs` (phần lồng: `scripts/lanh-to-con.mjs`).
+- **Cục thí thay nêm** (#12, sửa 2026-12-12): khối bê tông trong tường sát mép lỗ chờ, mỗi bên một dãy (thư viện con `CucThi` lồng trong `LtCucThi`, mảng theo z, kèm khối rỗng cắt tường).
+  Tâm cục thấp nhất cách sàn hoàn thiện (`Nguong`) `Nc` = 200, tâm cục cao nhất cách đáy lanh tô `Nc` = 200 (cả hai hằng số); khoảng cách tối đa `Sc` = 500 (hằng số).
+  Số cục mỗi bên `Nn = roundup((H + Kl - 2 * Nc) / Sc) + 1`, bước thực `Nk = (H + Kl - 2 * Nc) / (Nn - 1)` ≤ `Sc` (900x2200: 5 cục, bước 452.5). Cạnh `Nd` = 180 (hằng số).
+  Dày `Dc` theo `LoaiTuong` (type, 1–2): 1 = tường 1 gạch, 180 × 180 × 80; 2 = tường 2 gạch, 180 × 180 × 180. Không còn nêm khuôn trên.
+- **`Glt`** sửa được, mặc định 300 (100–500).
+- **2 thư viện con lồng** (#14), chọn bằng `KieuLanhTo` (type, 1–2), cả hai tắt khi `LanhTo` = false:
+  1 = `LtCucThi`: lanh tô vươn `Glt` mỗi bên + 2 × `Nn` cục thí; 2 = `LtBoTru`: lanh tô liền 2 bổ trụ rộng `Bt`, không vươn ra ngoài (`Gle` = `Bt`). `Gle` (công thức) là gối lanh tô thực dùng cho cả hai.
+  Khối rỗng cắt tường chủ nằm ở family cha (khối rỗng của cha không cắt thư viện con). `BoTru`, `NemChen` không còn.
+- **Vật liệu, vị trí** (#17, #19): đã có `MatKhung`, `MatKinh`, `MatPhuKien`, `MatDa`, `MatLanhTo` (cũng cho cục thí, bổ trụ), `MatNem` (đổi tên: vật liệu cục thí), `MaPhanLoai`.
+  **Chưa có** tham số cửa trong/cửa ngoài: hiện `MaPhanLoai` gõ tay (C1030.10 trong; B2050.10 ngoài). Chờ duyệt thêm.
+- **Khối lượng** (nhóm "Khối lượng", công thức, chỉ đọc): `VLanhTo`, `VBoTru`, `VCucThi` (= 2 × `Nn` cục, m3, 0 khi kiểu không dùng hoặc tắt `LanhTo`); `SCua` = W × H, `SCanh` = Bw × Hw một mặt (m2);
+  `LNguong` = W + 2 × Kl (dài ngạch/đá ngưỡng, mm); `LTratKhuon` = 2 × (2H + W) (trát quanh khuôn, 2 mặt tường, mm). **Giả định, chờ duyệt**; áp cho cả cửa thép, chưa làm.
+  Ca thử so số khối lượng bằng `value` có sai số 0.01 nên m3 không bị kiểm chặt; số m3 đã tính tay: lanh tô 0.0456, cục thí 0.05832 (kiểu 1, 900x2200, 10 cục), lanh tô 0.0396 + bổ trụ 0.1768 (kiểu 2).
