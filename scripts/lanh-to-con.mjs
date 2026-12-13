@@ -1,5 +1,5 @@
 // Lanh tô dạng thư viện con lồng (nested) cho cửa đi: 2 kiểu, chọn bằng tham số type `KieuLanhTo`.
-//   1 = lanh tô + cục thí: lanh tô vươn khỏi lỗ mỗi bên `Glt` (300), 4 cục thí vuông `Nd` x `Nd` mỗi bên lỗ trong tường,
+//   1 = lanh tô + cục thí: lanh tô vươn khỏi lỗ mỗi bên `Glt` (300), 4 cục thí vuông `Nd` x `Nd` mỗi bên lỗ trong tường (chia đều giữa 2 tâm cách sàn và cách đáy lanh tô `Nc`),
 //       dày `Dc` theo loại tường (`LoaiTuong` 1: 180 x 180 x 80; 2: 180 x 180 x 180)
 //   2 = lanh tô + bổ trụ: lanh tô liền 2 bổ trụ, không vươn ra ngoài (gối `Gle` = `Bt`)
 // Hàm thuần: trả { params, rules, planes, dims, solids, libs, nested, ... } để sinh-cua-quay.mjs ghép vào family cha.
@@ -36,10 +36,10 @@ const libCuc = () => thuVien(ID_CUC, "INB-MoHinh-BeTong-CucThi", "Cục thí bê
 
 // Lanh tô + cục thí: lanh tô vươn Gle mỗi bên; mỗi bên lỗ một dãy cục thí (mảng theo z, số Nn, bước Nk)
 const lib1 = () => {
-  const l = thuVien(ID_CUC_THI, "INB-MoHinh-BeTong-LanhToCucThi", "Lanh tô và cục thí (thư viện con của cửa đi): lanh tô vươn khỏi lỗ mỗi bên Gle; mỗi bên lỗ một dãy cục thí Nd x Nd dày Dc (thư viện con lồng, mảng theo z): tâm cục đầu cách sàn Nc, tâm cục cuối cách đáy lanh tô Nc, bước Nk <= Sc; tim X và tim Y ở giữa lỗ và bề dày tường, mặt đặt ở sàn hoàn thiện.",
+  const l = thuVien(ID_CUC_THI, "INB-MoHinh-BeTong-LanhToCucThi", "Lanh tô và cục thí (thư viện con của cửa đi): lanh tô vươn khỏi lỗ mỗi bên Gle; mỗi bên lỗ một dãy cục thí Nd x Nd dày Dc (thư viện con lồng, mảng theo z): tâm cục đầu cách sàn Nc, tâm cục cuối cách đáy lanh tô Nc, Nn cục chia đều (bước Nk); tim X và tim Y ở giữa lỗ và bề dày tường, mặt đặt ở sàn hoàn thiện.",
     [dai("Wlo", "Rộng lỗ chờ", 1000, 100, 6000), dai("Hlo", "Cao lỗ chờ từ mặt đặt", 2200, 1000, 6000), dai("Gle", "Gối lanh tô mỗi bên", 300, 100, 500),
      dai("Hlt", "Cao lanh tô", 150, 100, 400), dai("Tw", "Bề dày lanh tô (= tường)", 200, 50, 2000), dai("Nc", "Tâm cục thí cách sàn và cách đáy lanh tô", 200, 100, 400),
-     dai("Nk", "Bước cục thí", 450, 100, 1500), { key: "Nn", name: "Số cục thí mỗi bên", kind: "family", by: "type", data: "integer", group: "Kích thước", default: 5, min: 2, max: 40 },
+     dai("Nk", "Bước cục thí", 450, 100, 1500), { key: "Nn", name: "Số cục thí mỗi bên", kind: "family", by: "type", data: "integer", group: "Kích thước", default: 4, min: 2, max: 40 },
      dai("Nd", "Cạnh cục thí", 180, 100, 300), dai("Dc", "Dày cục thí", 180, 50, 400),
      mat("MatL", "Vật liệu lanh tô", "Bê tông cốt thép"), mat("MatC", "Vật liệu cục thí", "Bê tông cốt thép")],
     [P("Sau", "Lanh tô mặt sau", "y"), P("Truoc", "Lanh tô mặt trước", "y")],
@@ -73,9 +73,8 @@ export function lanhToCon() {
       tip: "1 = lanh tô + cục thí (lanh tô vươn ra Glt mỗi bên); 2 = lanh tô + bổ trụ (liền nhau, không vươn ra ngoài)" }),
     Nd: len("Nd", "Cạnh cục thí", { tip: `${HS}; cục thí vuông 180 x 180 (theo mặt tường)`, formula: "180 mm" }),
     Nc: len("Nc", "Tâm cục thí cách sàn, cách đáy lanh tô", { tip: `${HS}; tâm cục thí thấp nhất cách sàn hoàn thiện (Nguong), tâm cục cao nhất cách đáy lanh tô`, formula: "200 mm" }),
-    Sc: len("Sc", "Khoảng cách cục thí tối đa", { tip: `${HS}; 1 cục thí mỗi 500 mm theo chiều cao lỗ`, formula: "500 mm" }),
-    Nn: thamSo("Nn", "Số cục thí mỗi bên", "instance", "integer", "Tiếp giáp", { formula: "roundup((H + Kl - 2 * Nc) / Sc) + 1", tip: "Chia khoảng giữa 2 tâm cục thí ngoài cùng (H + Kl - 2 Nc) theo Sc, làm tròn lên: bước thực Nk <= Sc" }),
-    Nk: thamSo("Nk", "Bước cục thí", "instance", "length", "Tiếp giáp", { formula: "(H + Kl - 2 * Nc) / (Nn - 1)", tip: "Khoảng giữa 2 tâm cục thí liền nhau (<= Sc)" }),
+    Nn: thamSo("Nn", "Số cục thí mỗi bên", "instance", "integer", "Tiếp giáp", { formula: "4", tip: `${HS}; 4 cục mỗi bên, chia đều (EQ) khoảng giữa 2 tâm cục thí ngoài cùng (H + Kl - 2 Nc)` }),
+    Nk: thamSo("Nk", "Bước cục thí", "instance", "length", "Tiếp giáp", { formula: "(H + Kl - 2 * Nc) / (Nn - 1)", tip: "Khoảng giữa 2 tâm cục thí liền nhau (chia đều)" }),
     Dc: len("Dc", "Dày cục thí", { formula: "if(LoaiTuong = 1, 80 mm, 180 mm)", tip: "Theo loại tường: 1 → 80, 2 → 180 (hằng số theo loại tường)" }),
     Gle: len("Gle", "Gối lanh tô thực", { formula: "if(KieuLanhTo = 1, Glt, Bt)", tip: "Kiểu 1: Glt (vươn ra khỏi lỗ); kiểu 2: Bt (liền bổ trụ, không vươn ra ngoài)" }),
     // Khối lượng (m3, m2): công thức theo khối thật; chiều dài (mm) ở dưới

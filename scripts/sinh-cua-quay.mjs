@@ -171,16 +171,21 @@ const nemVtcDims = (Ld) => [...Ld.nhom.dims.nem, ...Ld.nhom.dims.vtc].join(" ");
 // ---------- #1 Nhom-1Canh ----------
 function nhom1() {
   // Lanh tô thành thư viện con lồng (lanh-to-con.mjs): Glt mặc định 300, cục thí thay nêm, bổ trụ thành kiểu lanh tô 2
-  const G = goc(), Ld = lod350({ so: { Glt: [300, 100, 500] }, tip: { Glt: "Lanh tô vươn khỏi lỗ chờ mỗi bên (kiểu 1: lanh tô + cục thí)" } }), T = lanhToCon();
+  const G = goc(), Ld = lod350({ so: { Glt: [300, 100, 500], Hlt: [200, 100, 400] }, tip: { Glt: "Lanh tô vươn khỏi lỗ chờ mỗi bên (kiểu 1: lanh tô + cục thí)", Hlt: "Kiểu 1 (cục thí): 200; kiểu 2 (bổ trụ): 300 (type 900x2200-BoTru)" } }), T = lanhToCon();
+  // Shop drawing lỗ chờ (ke-hoach-shop-drawing bước 1): khe lắp dựng 20 theo bản vẽ RICONS; HienCanhKhuon = false ẩn cánh, khuôn, phụ kiện, nét ký hiệu
+  Ld.params.Kl = { ...Ld.params.Kl, formula: "20 mm" };
+  const HCK = "HienCanhKhuon", anCK = (x) => ({ ...x, when: x.when ? `and(${HCK}, ${x.when})` : HCK });
+  const hck = { [HCK]: B(HCK, "Hiện cánh, khuôn, phụ kiện", "Hiển thị", true, "Tắt: view chỉ còn lỗ chờ, lanh tô, cục thí / bổ trụ, đá ngưỡng (shop drawing lỗ chờ)") };
   Ld.dims.dl6 = D("dl6", "LtTrai", "LoTrai", "Gle"); Ld.dims.dl7 = D("dl7", "LoPhai", "LtPhai", "Gle");
   Ld.params.LanhTo = { ...Ld.params.LanhTo, name: "Có lanh tô + cục thí / bổ trụ", tip: "Tắt khi tường bê tông hoặc dầm đã đỡ lỗ" };
   Ld.params.MatNem = { ...Ld.params.MatNem, name: "Vật liệu cục thí", default: "Bê tông cốt thép" };
-  const kp = gop(G.params, Ld.params, T.params);
+  const kp = gop(G.params, Ld.params, T.params, hck);
   const kpl = gop(G.planes, Ld.planes), kd = gop(G.dims, Ld.dims), ks = gop(G.solids, Ld.solids, T.solids);
+  for (const id of ds("KhuonTrai_ KhuonPhai_ KhuonTren DoDungTrai DoDungPhai DoNgangTren DoNgangDuoi Kinh DeKhoaTruoc TayNamTruoc DeKhoaSau TayNamSau BanLe1 BanLe2 BanLe3 ThanhThoatHiem")) ks[id] = anCK(ks[id]);
   return {
-    ...dau({ id: "12229fc079a14de48ce865e1ee2a784e", rev: 4, name: "INB-CuaDi-Nhom-1Canh", naming: { idc: "INB", mat: "Nhom", sub: "1Canh" },
-      desc: "Cửa đi nhôm kính 1 cánh mở quay, LOD 350 (mau-cua-di.md mục 6): khuôn nhôm 3 cạnh đứng trên mặt đá ngưỡng, khe lắp dựng với tường, cánh khung nhôm lắp kính, khe chân cánh; phụ kiện dạng bao (tay nắm gạt + đế khoá 2 mặt, 3 bản lề, thanh thoát hiểm bật tắt); tiếp giáp tường sàn: lỗ chờ đúng kích thước thật, đá ngưỡng, vùng tiếp cận 1400x1400 (bật tắt); lanh tô là 2 thư viện con lồng chọn theo KieuLanhTo (1 = lanh tô + cục thí 180 x 180 x 80 hoặc 180, 2 = lanh tô + bổ trụ); khối lượng lanh tô, bổ trụ, cục thí, diện tích cửa, dài ngạch, dài trát khuôn. Mặt bằng: cánh mở 90 độ, cung mở cánh; mặt đứng: tam giác đỉnh về phía bản lề." }),
-    params: lay(kp, "W H Kb Kd Td Bc Bd Tk Kl Kc Tw Ek Lv Tv Hn Dn Hnt Bw Hw Btt Hlt Glt Bt LoaiTuong KieuLanhTo Gle Nc Sc Nn Nk Nd Dc Ltc Hvt Ln Bn Sn En Zn Rde Cde Dde Cbl Dbl Zb1 Zb2 Zb3 ThoatHiem Ztt Ctt Ltt CungMo DaNguong LanhTo VungTiepCan TiepCan CuaChinh VLanhTo VBoTru VCucThi SCua SCanh LNguong LTratKhuon MatKhung MatKinh MatPhuKien MatDa MatLanhTo MatNem MatVung HangSX CauTao Gioang MaPhanLoai TieuChuan"),
+    ...dau({ id: "12229fc079a14de48ce865e1ee2a784e", rev: 5, name: "INB-CuaDi-Nhom-1Canh", naming: { idc: "INB", mat: "Nhom", sub: "1Canh" },
+      desc: "Cửa đi nhôm kính 1 cánh mở quay, LOD 350 (mau-cua-di.md mục 6): khuôn nhôm 3 cạnh đứng trên mặt đá ngưỡng, khe lắp dựng với tường, cánh khung nhôm lắp kính, khe chân cánh; phụ kiện dạng bao (tay nắm gạt + đế khoá 2 mặt, 3 bản lề, thanh thoát hiểm bật tắt); tiếp giáp tường sàn: lỗ chờ đúng kích thước thật, đá ngưỡng, vùng tiếp cận 1400x1400 (bật tắt); lanh tô là 2 thư viện con lồng chọn theo KieuLanhTo (1 = lanh tô cao 200 + 4 cục thí mỗi bên chia đều, 180 x 180 x 80 hoặc 180, 2 = lanh tô cao 300 + bổ trụ); khe lắp dựng 20; HienCanhKhuon tắt: chỉ còn lỗ chờ, lanh tô, cục thí / bổ trụ, đá ngưỡng (shop drawing); khối lượng lanh tô, bổ trụ, cục thí, diện tích cửa, dài ngạch, dài trát khuôn. Mặt bằng: cánh mở 90 độ, cung mở cánh; mặt đứng: tam giác đỉnh về phía bản lề." }),
+    params: lay(kp, "W H Kb Kd Td Bc Bd Tk Kl Kc Tw Ek Lv Tv Hn Dn Hnt Bw Hw Btt Hlt Glt Bt LoaiTuong KieuLanhTo Gle Nc Nn Nk Nd Dc Ltc Hvt Ln Bn Sn En Zn Rde Cde Dde Cbl Dbl Zb1 Zb2 Zb3 ThoatHiem Ztt Ctt Ltt CungMo DaNguong LanhTo VungTiepCan TiepCan CuaChinh HienCanhKhuon VLanhTo VBoTru VCucThi SCua SCanh LNguong LTratKhuon MatKhung MatKinh MatPhuKien MatDa MatLanhTo MatNem MatVung HangSX CauTao Gioang MaPhanLoai TieuChuan"),
     planes: lay(kpl, `Trai Phai Dinh ${lodPlanes(Ld)} KhuonTrai KhuonPhai KhuonDinh KhuonSau KhuonTruoc TimKhuon DoTrai DoPhai DoTren DoDuoi CanhSau CanhTruoc KinhSau KinhTruoc KhoetSau KhoetTruoc
       TnX TnZ DeTrai DePhai DeDuoi DeTren DeTruoc DeSau NamTrai NamPhai NamDuoi NamTren NamTruoc NamSau BlTrai BlPhai BlTruoc Bl1 Bl1Duoi Bl1Tren Bl2 Bl2Duoi Bl2Tren Bl3 Bl3Duoi Bl3Tren
       TtTrai TtPhai TtZ TtDuoi TtTren TtSau ${Ld.nhom.planes.vtc.join(" ")}`),
@@ -190,8 +195,8 @@ function nhom1() {
       ...lay(Ld.rules, "ek hn"), ...lay(T.rules, "glt dc"), ...lay(Ld.rules, "tiepcan cuachinh")],
     solids: lay(ks, `KhuonTrai_ KhuonPhai_ KhuonTren DoDungTrai DoDungPhai DoNgangTren DoNgangDuoi Kinh DeKhoaTruoc TayNamTruoc DeKhoaSau TayNamSau BanLe1 BanLe2 BanLe3 ThanhThoatHiem
       DaNguong_ LanhToKhoet BoTruKhoetTrai BoTruKhoetPhai VungTruoc VungSau Khoet`),
-    lines: lines1,
-    types: { cols: ["W", "H"], rows: [["800x2200", 800, 2200], ["900x2200", 900, 2200]], default: "900x2200" },
+    lines: lines1.map(anCK),
+    types: { cols: ["W", "H", "KieuLanhTo", "Hlt"], rows: [["800x2200", 800, 2200, 1, 200], ["900x2200", 900, 2200, 1, 200], ["900x2200-BoTru", 900, 2200, 2, 300]], default: "900x2200" },
     nested: T.nested,
     libs: T.libs,
   };
